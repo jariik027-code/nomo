@@ -435,7 +435,7 @@ function renderTop() {
   document.getElementById("top").innerHTML = `
     <div class="pill press ${pro ? "pro" : ""}" id="planPill"><span class="badge"><i class="ti ${pro ? "ti-crown" : "ti-sparkles"}"></i></span>${pro ? "PRO" : "Free"}</div>
     <div class="sp"></div>
-    <div class="pill val">${TON}${num(total)}</div>`;
+    ${act.length ? `<div class="pill val" title="Сумма твоих объявлений">${TON}${num(total)}<span style="color:var(--muted);font-weight:600;margin-left:4px">в продаже</span></div>` : ""}`;
   document.getElementById("planPill").onclick = () => { haptic(); go("settings"); };
   document.getElementById("meIn").innerHTML = avatarHtml();
 }
@@ -764,7 +764,7 @@ function cmpHtml(any) {
   return `<div class="cmp">${Object.entries(c).map(([v, x]) => `<button data-v="${v}" class="${v === best && vals.length > 1 ? "best" : ""} ${MK.v === v ? "sel" : ""}">
       <small>${vdot(v)}${x.name}${v === best && vals.length > 1 ? '<i class="ti ti-circle-check-filled" style="margin-left:auto;font-size:14px"></i>' : ""}</small><b>${x.ton != null ? money(x.ton, "TON") : '<span style="color:var(--dim)">—</span>'}</b></button>`).join("")}</div>
     <div class="spread"><span>Флор${any ? " фильтра" : ""}${spread >= 1 ? ` · разница <b>${num(spread.toFixed(1))}%</b>` : ""}</span>
-      ${c.telegram?.count ? `<span style="margin-left:auto">${num(c.telegram.count)} лотов в TG</span>` : ""}</div>${arbHtml(c)}`;
+      ${c.telegram?.count ? `<span style="margin-left:auto">${num(c.telegram.count)} лотов в TG</span>` : ""}</div>${MK.f.model ? arbHtml(c) : ""}`;
 }
 function marketCard(it, i) {
   return `<div class="card" data-i="${i}" style="animation-delay:${Math.min(i, 10) * 35}ms">
@@ -949,7 +949,7 @@ function arbHtml(c) {
   if (vals.length < 2) return "";
   const [buyV, buyX] = vals.reduce((a, b) => (b[1].ton < a[1].ton ? b : a));
   const best = resaleRows(buyV, buyX.ton, c).filter(r => r.v !== buyV)[0];
-  if (!best) return "";
+  if (!best || best.net <= 0) return "";
   return `<div class="arb ${best.net > 0 ? "up" : ""}"><i class="ti ti-arrows-exchange"></i><span>Купить в <b>${VEN[buyV].name}</b> за ${num(buyX.ton)} → продать в <b>${VEN[best.v].name}</b></span>
     <b class="pnl-inline">${sgn(best.net)} TON</b></div>`;
 }
@@ -970,7 +970,7 @@ function alertCond(a) {
   return `флор ±${a.pct}%`;
 }
 const ago = ts => { const d = Date.now() / 1000 - ts; return d < 60 ? "только что" : d < 3600 ? `${Math.floor(d / 60)} мин назад` : d < 86400 ? `${Math.floor(d / 3600)} ч назад` : `${Math.floor(d / 86400)} дн назад`; };
-const FEED_ICON = { drop: "🆕", undercut: "⚠️", floor: "🎯", change: "📊", listing: "⚡", upgrade: "🔼" };
+const FEED_ICON = { drop: "🆕", undercut: "⚠️", floor: "🎯", change: "📊", listing: "⚡", upgrade: "🔼", autobuy: "🤖" };
 
 async function renderAlerts(app) {
   app.innerHTML = `<div class="wrap"><div class="h1">Алерты</div><div class="sk" style="height:48px;margin:14px 0"></div><div class="sk" style="height:260px"></div></div>`;
@@ -994,7 +994,7 @@ async function renderAlerts(app) {
         </div>`).join("")}</div>`
       : emptyBox("🔔", "Ни одного правила", "Ставь алерт на коллекцию, модель, фон или узор — и не пропускай выгодные лоты"))
       : (feed.length ? `<div class="rows feed">${feed.map((n, i) => `
-        <div class="row" data-slug="${esc(n.slug)}" style="animation-delay:${Math.min(i, 12) * 30}ms">
+        <div class="row" data-slug="${esc(n.slug)}" data-link="${esc(n.link || "")}" style="animation-delay:${Math.min(i, 12) * 30}ms">
           <div class="ic" style="background:var(--s2);font-size:22px">${n.image ? img(n.image) : FEED_ICON[n.kind] || "🔔"}</div>
           <div class="g"><div class="t">${n.title}</div>${n.text ? `<div class="m">${n.text}</div>` : ""}<div class="time">${ago(n.ts)}</div></div>
         </div>`).join("")}</div>` : emptyBox("📭", "Пока тихо", "Здесь будут все уведомления: новые лоты, флоры, новые подарки"))}
@@ -1008,7 +1008,8 @@ async function renderAlerts(app) {
     catch (er) { sw.classList.toggle("on", !on); toast(er.message, "err"); }
   });
   app.querySelectorAll(".row[data-id]").forEach(el => el.onclick = () => { haptic(); ruleSheet(rules.find(a => a.id === +el.dataset.id), app); });
-  app.querySelectorAll(".row[data-slug]").forEach(el => el.onclick = () => { if (el.dataset.slug) { haptic(); openNft(el.dataset.slug); } });
+  app.querySelectorAll(".row[data-slug]").forEach(el => el.onclick = () => {
+    if (el.dataset.link) { haptic(); openLink(el.dataset.link); } else if (el.dataset.slug) { haptic(); openNft(el.dataset.slug); } });
 }
 function ruleSheet(a, app) {
   const r = (k, v) => `<div class="frow" style="cursor:default"><small>${k}</small><b>${v}</b></div>`;
