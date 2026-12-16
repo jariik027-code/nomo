@@ -184,6 +184,22 @@ input { font: inherit; color: var(--text); }
 .cur { display: flex; background: var(--bg); border-radius: 14px; padding: 3px; flex: none; }
 .cur button { height: 36px; padding: 0 10px; border-radius: 11px; display: flex; align-items: center; gap: 5px; font-weight: 800; font-size: 13px; color: var(--muted); transition: all .2s; }
 .cur button.on { background: var(--s3); color: var(--text); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+.glink { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--s2); border: 1px solid var(--line); margin-bottom: 8px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.glink span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.glink .q, .where .q { padding: 7px 12px; border-radius: 11px; background: var(--s1); border: 1px solid var(--line); color: var(--text); font-weight: 800; font-size: 12.5px; }
+.where { padding: 4px 0; }
+.wr { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+.wr:last-child { border-bottom: 0; }
+.wv { flex: 1; display: flex; align-items: center; gap: 7px; font-size: 14px; }
+.wv em { font-style: normal; font-size: 11px; font-weight: 800; color: var(--green, #3ddc84); background: rgba(61,220,132,.12); padding: 3px 7px; border-radius: 8px; }
+.wp { font-weight: 800; font-size: 14px; display: flex; flex-direction: column; align-items: flex-end; }
+.wp small { font-size: 11px; color: var(--muted); font-weight: 600; }
+.save { display: flex; gap: 8px; align-items: center; padding: 11px 13px; border-radius: 14px; margin-bottom: 8px; background: rgba(61,220,132,.1); border: 1px solid rgba(61,220,132,.25); font-size: 13px; font-weight: 600; }
+.save i { color: #3ddc84; font-size: 18px; }
+.qa { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.qa-b { padding: 11px 6px; border-radius: 15px; background: var(--s2); border: 1px solid var(--line); color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.qa-b b { font-size: 15px; font-weight: 800; }
+.qa-b small { font-size: 10.5px; color: var(--muted); font-weight: 600; }
 .hint { font-size: 12.5px; color: var(--muted); margin: 2px 4px 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 500; }
 .hint .q { padding: 6px 10px; border-radius: 10px; background: var(--s2); border: 1px solid var(--line); color: var(--text); font-weight: 700; font-size: 12.5px; }
 .opts { display: grid; gap: 6px; margin-bottom: 16px; }
@@ -788,26 +804,59 @@ function itemSheet(it) {
     ${it.ton != null && it.stars ? `<div class="line" style="justify-content:space-between"><span style="color:var(--muted)">В звёздах</span><span style="display:flex;gap:6px;align-items:center">${money(it.stars, "STARS")}</span></div>` : ""}
     <div class="attrs">${a("Модель", it.model, it.model_rarity)}${a("Фон", it.backdrop, it.backdrop_rarity)}${a("Узор", it.pattern, it.pattern_rarity)}</div>
     <div class="line" style="justify-content:space-between"><span style="color:var(--muted)">Площадка</span><span style="display:flex;gap:6px;align-items:center;font-weight:800">${vdot(it.venue)}${VEN[it.venue]?.name}</span></div>
-    ${it.venue !== "telegram" ? `<div class="hint"><i class="ti ti-info-circle"></i>Откроется ${VEN[it.venue]?.name} — найди подарок #${it.num} в коллекции ${esc(it.title)}</div>` : ""}
-    <div id="profit">${S.prefs?.profit_calc ? '<div class="sk" style="height:150px;margin-top:14px"></div>' : ""}</div>
-    <div class="btns"><button class="btn" id="buy"><i class="ti ti-shopping-bag"></i>Купить в ${VEN[it.venue]?.name || "Telegram"}</button>
-      <button class="btn sec" id="same"><i class="ti ti-bell-plus"></i>Алерт на такие же</button></div>`);
-  document.getElementById("buy").onclick = () => { haptic(); openLink(it.link || `https://t.me/nft/${it.slug}`); };
-  if (S.prefs?.profit_calc && MK.col) (async () => {
-    const at = MK.attrs || { models: [] }, m = at.models.find(x => x.id === it.model_id || x.name === it.model);
-    const q = new URLSearchParams({ gift_id: MK.col.id, title: MK.col.title });
-    if (m) { q.set("model", m.id); q.set("model_name", m.name); }
-    try { const c = await api("/api/market/compare?" + q); const el = document.getElementById("profit");
-      if (el) el.innerHTML = profitHtml(resaleRows(it.venue, it.ton, c), it.venue); }
-    catch { const el = document.getElementById("profit"); if (el) el.innerHTML = ""; }
+    <div class="glink"><i class="ti ti-link"></i><span>${esc((it.link || "https://t.me/nft/" + it.slug).replace("https://", ""))}</span>
+      <button class="q" id="copyL"><i class="ti ti-copy"></i></button></div>
+    <div class="btns" style="margin-top:4px"><button class="btn" id="buy"><i class="ti ti-shopping-bag"></i>Купить в ${VEN[it.venue]?.name || "Telegram"} · ${num(it.ton ?? it.stars)} ${it.ton != null ? "TON" : "⭐"}</button></div>
+    <div id="where"><div class="sk" style="height:120px;margin-top:14px"></div></div>
+    <div id="profit"></div>
+    <div class="sec-t" style="margin-top:18px">Алерт в одно нажатие</div>
+    <div class="qa">
+      <button class="qa-b" data-pct="5"><b>−5%</b><small>лот ниже флора</small></button>
+      <button class="qa-b" data-pct="10"><b>−10%</b><small>лот ниже флора</small></button>
+      <button class="qa-b" data-pct="20"><b>−20%</b><small>лот ниже флора</small></button>
+    </div>
+    <button class="btn sec" id="same" style="margin-top:8px"><i class="ti ti-adjustments"></i>Свой алерт на такие же</button>`);
+  const url = it.link || `https://t.me/nft/${it.slug}`;
+  document.getElementById("buy").onclick = () => { haptic(); openLink(url); };
+  document.getElementById("copyL").onclick = async () => {
+    haptic(); try { await navigator.clipboard.writeText(url); toast("Ссылка скопирована"); } catch { toast(url); } };
+  const at0 = MK.attrs || { models: [], backdrops: [] };
+  const model = at0.models.find(x => x.id === it.model_id || x.name === it.model) || (it.model_id ? { id: it.model_id, name: it.model } : (it.model ? { id: null, name: it.model } : null));
+  const col = MK.col || { id: it.gift_id, title: it.title };
+  (async () => {
+    const q = new URLSearchParams({ gift_id: col.id, title: col.title, lots: "1" });
+    if (model) { if (model.id != null) q.set("model", model.id); q.set("model_name", model.name); }
+    const el = () => document.getElementById("where");
+    try {
+      const c = await api("/api/market/compare?" + q);
+      if (el()) el().innerHTML = whereHtml(it, c, model);
+      document.querySelectorAll("#where [data-buy]").forEach(b => b.onclick = () => { haptic(); openLink(b.dataset.buy); });
+      const pe = document.getElementById("profit");
+      if (pe && S.prefs?.profit_calc && it.ton != null) pe.innerHTML = profitHtml(resaleRows(it.venue, it.ton, c), it.venue);
+    } catch { if (el()) el().innerHTML = ""; }
   })();
+  document.querySelectorAll(".qa-b").forEach(b => b.onclick = () => busy(b, async () => {
+    haptic();
+    await api("/api/alerts", { method: "POST", body: { kind: "listing", gift_id: col.id, title: col.title,
+      model_id: model?.id, model: model?.name, currency: "TON", venues: ["telegram", "portals", "mrkt"], price: null, pct: +b.dataset.pct } });
+    toast(`Готово: сообщу о ${model ? esc(model.name) : "лоте"} дешевле флора на ${b.dataset.pct}%`); await loadState();
+  }));
   document.getElementById("same").onclick = () => {
     haptic();
-    const at = MK.attrs || { models: [], backdrops: [] };
-    alertSheet({ col: MK.col || { id: it.gift_id, title: it.title }, f: {
-      model: at.models.find(x => x.id === it.model_id || x.name === it.model) || (it.model_id ? { id: it.model_id, name: it.model } : null),
-      backdrop: at.backdrops.find(x => x.id === it.backdrop_id || x.name === it.backdrop) || null, pattern: null } });
+    alertSheet({ col, f: { model, backdrop: at0.backdrops.find(x => x.id === it.backdrop_id || x.name === it.backdrop) || null, pattern: null } });
   };
+}
+function whereHtml(it, c, model) {
+  const rows = Object.entries(c).filter(([, x]) => x.lot && x.lot.ton != null).sort((a, b) => a[1].lot.ton - b[1].lot.ton);
+  if (!rows.length) return "";
+  const best = rows[0], mine = it.ton;
+  const cheaper = mine != null && best[1].lot.id !== it.id && best[1].lot.ton < mine - 0.005;
+  return `<div class="sec-t" style="margin-top:16px">Где купить ${model ? esc(model.name) : "такой же"} дешевле всего</div>
+    ${cheaper ? `<div class="save"><i class="ti ti-discount-check"></i><span>На <b>${VEN[best[0]].name}</b> такая же модель дешевле на <b>${num(mine - best[1].lot.ton)} TON</b></span></div>` : ""}
+    <div class="rows where">${rows.map(([v, x], i) => `<div class="wr">
+      <span class="wv">${vdot(v)}<b>${VEN[v].name}</b>${i === 0 ? '<em>дешевле всего</em>' : ""}</span>
+      <span class="wp">${num(x.lot.ton)} TON${x.lot.num ? `<small>#${x.lot.num}</small>` : ""}</span>
+      <button class="q" data-buy="${esc(x.lot.link || "https://t.me/nft/" + x.lot.slug)}">Купить</button></div>`).join("")}</div>`;
 }
 
 
