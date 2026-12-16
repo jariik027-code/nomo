@@ -67,7 +67,7 @@ input { font: inherit; color: var(--text); }
 .stack .bubble:nth-child(3) { right: 56px; top: 44px; transform: rotate(-12deg); opacity: .85; width: 48px; height: 48px; }
 .bubble img { width: 100%; height: 100%; object-fit: cover; }
 
-.cats { display: flex; gap: 6px; margin: 0 -16px 12px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.cats { display: flex; gap: 6px; margin: 0 -14px 12px; padding: 0 14px; overflow-x: auto; scrollbar-width: none; }
 .cats::-webkit-scrollbar { display: none; }
 .cat { flex: none; white-space: nowrap; height: 38px; padding: 0 16px; border-radius: 19px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--muted); background: var(--glass); }
 .cat .ti { font-size: 17px; }
@@ -82,7 +82,7 @@ input { font: inherit; color: var(--text); }
 .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; font-size: 15px; height: 100%; font-weight: 500; }
 .search input::placeholder { color: var(--dim); }
 .round { width: 46px; height: 46px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); display: grid; place-items: center; color: var(--text); flex: none; }
-.chips { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px 14px; padding: 0 16px; scrollbar-width: none; }
+.chips { display: flex; gap: 6px; overflow-x: auto; margin: 0 -14px 14px; padding: 0 14px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; height: 34px; padding: 0 13px; border-radius: 17px; background: var(--glass); color: var(--muted); font-size: 13px; font-weight: 700; }
 .chip.on { background: #fff; color: #120f30; }
@@ -324,7 +324,7 @@ input { font: inherit; color: var(--text); }
 .col .cb { padding: 13px 2px 0; text-align: center; }
 .col .ct { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .col .cs { font-size: 11px; color: var(--dim); font-weight: 600; }
-.filters { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px 10px; padding: 0 16px; scrollbar-width: none; }
+.filters { display: flex; gap: 6px; overflow-x: auto; margin: 0 -14px 10px; padding: 0 14px; scrollbar-width: none; }
 .filters::-webkit-scrollbar { display: none; }
 .fbtn { flex: none; height: 38px; padding: 0 13px; border-radius: 19px; background: var(--glass); border: 1px solid var(--line); display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; color: var(--muted); max-width: 200px; }
 .fbtn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -630,6 +630,15 @@ body { font-size: 14px; background: radial-gradient(130% 50% at 50% -10%, #2f258
 .sheet .seg, .seg.pills { display: flex; }
 .sheet .seg button.on, .seg.pills button.on { background: linear-gradient(180deg, #fff, #dcdcf0); }
 .row { box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+
+/* ================= scrollbars: прокрутка есть, полос нет ================= */
+html, body { overflow-x: hidden; max-width: 100%; }
+html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
+::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.sheet { overflow-x: hidden; overscroll-behavior: contain; }
+.pick { overflow-x: hidden; overscroll-behavior: contain; }
+body.lock { overflow: hidden; }
+.wrap { overflow-x: clip; }
 </style>
 </head>
 <body>
@@ -722,9 +731,9 @@ function renderTop() {
 const sheet = document.getElementById("sheet"), veil = document.getElementById("veil");
 function openSheet(html) {
   sheet.innerHTML = '<div class="grab"></div>' + html; sheet.scrollTop = 0;
-  sheet.classList.add("open"); veil.classList.add("open"); try { tg.BackButton.show(); } catch {}
+  sheet.classList.add("open"); veil.classList.add("open"); document.body.classList.add("lock"); try { tg.BackButton.show(); } catch {}
 }
-function closeSheet() { sheet.classList.remove("open"); veil.classList.remove("open"); try { tg.BackButton.hide(); } catch {} }
+function closeSheet() { sheet.classList.remove("open"); veil.classList.remove("open"); document.body.classList.remove("lock"); try { tg.BackButton.hide(); } catch {} }
 veil.onclick = closeSheet;
 try { tg.BackButton.onClick(closeSheet); } catch {}
 let touchY = null;
