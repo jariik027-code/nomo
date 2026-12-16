@@ -7,354 +7,629 @@
 <title>Nomo</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" rel="stylesheet">
 <style>
+/* Nomo — ночной фиолетовый: глубокий тёмно-синий фон, фиолетовый свет сверху, стеклянные панели,
+   белые таблетки для выбора и синяя таблетка для главного действия. */
 :root {
-  --bg: #07080c; --s1: #111319; --s2: #181b23; --s3: #222632; --line: rgba(255,255,255,.07); --line2: rgba(255,255,255,.12);
-  --text: #f5f7fc; --muted: #8b92a5; --dim: #5a6175;
-  --a1: #2f7bff; --a2: #a04dff; --a3: #ff4d8d; --green: #2fd27a; --red: #ff5d6c; --gold: #ffc84a;
-  --grad: linear-gradient(135deg, #2f7bff 0%, #a04dff 100%);
-  --r: 22px; --ease: cubic-bezier(.2,.8,.2,1);
+  --bg: #090818; --s1: #13112b; --s2: #1b1840; --s3: #262257; --line: rgba(255,255,255,.07); --line2: rgba(255,255,255,.13);
+  --glass: rgba(30,27,70,.55);
+  --text: #ffffff; --muted: #9b98c2; --dim: #625f8f;
+  --blue: #4a5cff; --blue2: #6d4dff; --violet: #8b5cf6; --a1: #6d7bff;
+  --green: #3ee08f; --red: #ff6b7d; --gold: #ffc94a;
+  --cta: linear-gradient(90deg, #4359ff, #6a63ff);
+  --ease: cubic-bezier(.2,.8,.2,1);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; }
-html, body { background: var(--bg); }
-body { font: 15px/1.4 Inter, -apple-system, system-ui, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased;
-       padding-bottom: calc(100px + env(safe-area-inset-bottom)); overflow-x: hidden; }
+html { background: var(--bg); }
+body { font: 15px/1.4 Inter, -apple-system, system-ui, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+       min-height: 100vh; padding-bottom: calc(96px + env(safe-area-inset-bottom)); overflow-x: hidden;
+       background: radial-gradient(120% 55% at 50% -8%, #2d2478 0%, rgba(45,36,120,.35) 45%, transparent 75%) no-repeat, var(--bg); }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--a1); outline-offset: 2px; }
 input { font: inherit; color: var(--text); }
 .ti { font-size: 20px; line-height: 1; }
-.press { transition: transform .16s var(--ease); } .press:active { transform: scale(.95); }
+.press { transition: transform .14s var(--ease); } .press:active { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-/* ---------- top pills ---------- */
-.top { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 8px; padding: 10px 14px;
-       background: linear-gradient(var(--bg) 60%, rgba(7,8,12,0)); }
-.pill { height: 38px; padding: 0 14px 0 6px; border-radius: 19px; display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px;
-        background: linear-gradient(180deg, #1d212c, #12151c); border: 1px solid var(--line2); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
-.pill .badge { width: 28px; height: 28px; border-radius: 10px; display: grid; place-items: center; background: var(--grad); }
-.pill .badge .ti { font-size: 17px; color: #fff; }
-.pill.pro .badge { background: linear-gradient(135deg, #ffd66b, #ff8a3d); }
-.pill.pro .badge .ti { color: #3a1d00; }
-.pill.val { padding: 0 14px 0 10px; gap: 6px; }
+/* ---------- top bar ---------- */
+.top { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 8px; padding: 10px 16px; }
+.top::after { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(21,18,58,.86); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 19px; letter-spacing: -.02em; }
+.brand .lg { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(145deg, #7b5cff, #3f4dff); }
+.brand .lg .ti { font-size: 18px; }
+.pill { height: 32px; padding: 0 11px 0 9px; border-radius: 16px; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13.5px;
+        background: var(--glass); border: 1px solid var(--line); }
+.pill .badge { display: grid; place-items: center; color: #b9a8ff; }
+.pill .badge .ti { font-size: 16px; }
+.pill.pro .badge { color: var(--gold); }
+.pill.val { padding: 0 11px 0 7px; gap: 5px; }
+.pill.val .cur-ico { width: 18px; height: 18px; }
 .sp { flex: 1; }
 
-.wrap { padding: 0 14px; }
-.h1 { font-size: 30px; font-weight: 900; letter-spacing: -.035em; margin: 6px 2px 2px; }
-.sub { color: var(--muted); font-size: 13px; margin: 0 2px; }
+.wrap { padding: 0 16px; }
+.h1 { font-size: 28px; font-weight: 800; letter-spacing: -.03em; margin: 8px 0 2px; }
+.sub { color: var(--muted); font-size: 13px; }
 
-/* ---------- banner ---------- */
-.banner { position: relative; overflow: hidden; border-radius: 26px; height: 128px; margin: 6px 0 14px; padding: 18px 20px; display: flex; flex-direction: column; justify-content: center;
-          background: radial-gradient(90% 140% at 100% 0%, #ff4d8d 0%, transparent 55%), radial-gradient(100% 150% at 0% 100%, #2f7bff 0%, transparent 60%), linear-gradient(135deg, #4a22c9, #7a2bd9);
-          box-shadow: 0 14px 40px rgba(122,43,217,.28); }
-.banner::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.16) 1px, transparent 1.4px); background-size: 14px 14px; mask-image: linear-gradient(90deg, transparent, #000 70%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%); }
-.banner h2 { font-size: 23px; font-weight: 900; letter-spacing: -.03em; line-height: 1.12; max-width: 62%; position: relative; z-index: 1; text-shadow: 0 2px 12px rgba(0,0,0,.25); }
-.banner p { font-size: 13px; opacity: .85; margin-top: 6px; position: relative; z-index: 1; max-width: 60%; }
-.bubble { position: absolute; border-radius: 50%; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.2); z-index: 1; animation: float 5s ease-in-out infinite; }
+/* ---------- promo banner (gifts) ---------- */
+.banner { position: relative; overflow: hidden; border-radius: 22px; min-height: 132px; margin: 8px 0 14px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
+          background: radial-gradient(70% 120% at 85% 40%, rgba(160,90,255,.55), transparent 70%), linear-gradient(120deg, #1d1a4a, #3a1f86); border: 1px solid var(--line); }
+.banner .bn { position: relative; z-index: 1; max-width: 58%; }
+.banner h2 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+.banner h2 b { font-weight: 800; }
+.banner p { display: flex; gap: 6px; margin-top: 12px; white-space: nowrap; }
+.banner p span { height: 28px; padding: 0 10px; border-radius: 9px; background: rgba(10,8,30,.45); font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; color: #d9d4ff; }
+.stack { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 100px; height: 100px; }
+.stack .bubble { position: absolute; width: 60px; height: 60px; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 24px rgba(0,0,0,.4); }
+.stack .bubble:nth-child(1) { right: 18px; top: 18px; z-index: 3; width: 70px; height: 70px; }
+.stack .bubble:nth-child(2) { right: 0; top: 0; transform: rotate(10deg); opacity: .9; }
+.stack .bubble:nth-child(3) { right: 56px; top: 44px; transform: rotate(-12deg); opacity: .85; width: 48px; height: 48px; }
 .bubble img { width: 100%; height: 100%; object-fit: cover; }
-@keyframes float { 50% { transform: translateY(-7px); } }
 
-/* ---------- category tiles ---------- */
-.cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-.cat { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--dim); transition: color .2s; }
-.cat .sq { width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; background: var(--s1); border: 1px solid var(--line); transition: all .2s var(--ease); }
-.cat .sq .ti { font-size: 25px; }
-.cat.on { color: var(--text); }
-.cat.on .sq { background: linear-gradient(180deg, #2a2f3d, #1b1f29); border-color: var(--line2); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 6px 18px rgba(0,0,0,.35); }
-.cat .cnt { position: absolute; }
+.cats { display: flex; gap: 6px; margin: 0 -16px 12px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.cats::-webkit-scrollbar { display: none; }
+.cat { flex: none; white-space: nowrap; height: 38px; padding: 0 16px; border-radius: 19px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--muted); background: var(--glass); }
+.cat .ti { font-size: 17px; }
+.cat.on { background: #fff; color: #120f30; }
+.cat.link { margin-left: auto; width: 38px; padding: 0; justify-content: center; }
+.cat.link .ti { font-size: 19px; color: #fff; }
 
 /* ---------- search ---------- */
-.toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
-.search { flex: 1; display: flex; align-items: center; gap: 8px; background: var(--s1); border: 1px solid var(--line); border-radius: 16px; padding: 0 12px; height: 46px; color: var(--dim); }
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+.search { flex: 1; display: flex; align-items: center; gap: 8px; background: var(--glass); border: 1px solid var(--line); border-radius: 16px; padding: 0 14px; height: 46px; color: var(--dim); }
+.search:focus-within { border-color: rgba(109,123,255,.6); }
 .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; font-size: 15px; height: 100%; font-weight: 500; }
 .search input::placeholder { color: var(--dim); }
-.round { width: 46px; height: 46px; border-radius: 16px; background: var(--s1); border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); flex: none; }
-.chips { display: flex; gap: 6px; overflow-x: auto; margin: 0 -14px 12px; padding: 0 14px; scrollbar-width: none; }
+.round { width: 46px; height: 46px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); display: grid; place-items: center; color: var(--text); flex: none; }
+.chips { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px 14px; padding: 0 16px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
-.chip { flex: none; padding: 8px 13px; border-radius: 13px; background: var(--s1); border: 1px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 700; transition: all .2s var(--ease); }
-.chip.on { background: var(--text); color: var(--bg); border-color: var(--text); }
-.chip .n { opacity: .5; margin-left: 5px; }
+.chip { flex: none; height: 34px; padding: 0 13px; border-radius: 17px; background: var(--glass); color: var(--muted); font-size: 13px; font-weight: 700; }
+.chip.on { background: #fff; color: #120f30; }
+.chip .n { opacity: .55; margin-left: 5px; }
 
-/* ---------- cards ---------- */
+/* ---------- strip of top gifts ---------- */
+.rail-h { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 2px 10px; }
+.rail-h b { font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.rail-h span { font-size: 13px; font-weight: 600; color: var(--a1); }
+.rail { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 12px; padding: 10px 16px 12px; scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.rt { flex: none; width: 70px; position: relative; cursor: pointer; }
+.rt .ri { width: 70px; height: 70px; border-radius: 16px; overflow: hidden; background: var(--s2); }
+.rt .ri img { width: 100%; height: 100%; object-fit: cover; }
+.rt.first .ri { box-shadow: 0 0 0 2px var(--gold); }
+.rt .crown { position: absolute; left: -5px; top: -9px; z-index: 2; color: var(--gold); font-size: 19px; transform: rotate(-20deg); }
+.tag { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); height: 20px; padding: 0 7px 0 4px; border-radius: 10px; background: rgba(9,8,24,.86); display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.tag .cur-ico { width: 13px; height: 13px; }
+
+/* ---------- lot cards ---------- */
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.card { position: relative; border-radius: var(--r); overflow: hidden; cursor: pointer; background: var(--s1);
-        box-shadow: 0 8px 22px rgba(0,0,0,.35); animation: rise .5s var(--ease) both; transition: transform .18s var(--ease); }
-.card:active { transform: scale(.96); }
-@keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.98); } }
-.art { position: relative; aspect-ratio: .86; overflow: hidden; }
-.art img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.04); transition: opacity .35s; }
+.card { position: relative; cursor: pointer; border-radius: 20px; background: var(--s1); border: 1px solid var(--line); overflow: hidden; animation: fadein .3s ease both; transition: transform .16s var(--ease); }
+.card:active { transform: scale(.97); }
+@keyframes fadein { from { opacity: 0; } }
+.art { position: relative; aspect-ratio: 1; overflow: hidden; }
+.art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .3s; }
 .art img.load { opacity: 0; }
-.art::after { content: ""; position: absolute; inset: 45% 0 0 0; background: linear-gradient(transparent, rgba(0,0,0,.72)); }
-.ov { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 1; }
-.ov .t { font-weight: 800; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 8px rgba(0,0,0,.4); }
-.ov .m { font-size: 12px; color: rgba(255,255,255,.72); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.corner { position: absolute; top: 9px; z-index: 1; height: 26px; border-radius: 13px; padding: 0 9px; display: flex; align-items: center; gap: 4px;
-          font-size: 11.5px; font-weight: 800; background: rgba(0,0,0,.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; }
+.cap { padding: 10px 12px 0; }
+.cap .t { font-weight: 700; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cap .m { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.corner { position: absolute; top: 9px; z-index: 1; height: 24px; border-radius: 12px; padding: 0 9px; display: flex; align-items: center; gap: 4px;
+          font-size: 11.5px; font-weight: 700; background: rgba(9,8,24,.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; }
 .corner.l { left: 9px; } .corner.r { right: 9px; }
-.corner.live { background: rgba(47,210,122,.92); color: #03290f; }
-.corner.sold { background: rgba(255,93,108,.92); }
-.foot { padding: 8px; }
-.buy { height: 38px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 5px; font-weight: 800; font-size: 14.5px;
-       background: var(--s3); }
-.buy.cta { background: var(--grad); box-shadow: 0 6px 16px rgba(47,123,255,.3); }
+.corner.live { background: rgba(62,224,143,.95); color: #052b17; }
+.corner.sold { background: rgba(255,107,125,.95); color: #34050c; }
+.foot { padding: 8px 10px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.buy { height: 32px; padding: 0 11px 0 8px; border-radius: 16px; display: inline-flex; align-items: center; gap: 5px; font-weight: 800; font-size: 14.5px; background: var(--s3); }
+.buy .cur-ico { width: 17px; height: 17px; }
+.buy.cta { background: var(--s3); }
+.buy.sell { background: var(--cta); padding: 0 13px 0 10px; font-size: 13.5px; }
+.buy.sell .ti { font-size: 16px; }
 .buy.strike span { text-decoration: line-through; opacity: .6; }
-.diff { font-size: 11.5px; font-weight: 700; margin: 6px 2px 0; display: flex; align-items: center; gap: 3px; justify-content: center; }
+.foot .vn { font-size: 11.5px; color: var(--muted); font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+.diff { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 3px; width: 100%; padding-left: 2px; }
+.diff .cur-ico { width: 13px; height: 13px; }
 .good { color: var(--green); } .bad { color: var(--red); }
 .cur-ico { width: 16px; height: 16px; flex: none; display: inline-block; }
 
 /* ---------- segmented ---------- */
-.seg { display: flex; background: var(--s1); border: 1px solid var(--line); border-radius: 16px; padding: 4px; margin-bottom: 14px; }
-.seg button { flex: 1; height: 38px; border-radius: 12px; font-weight: 700; font-size: 14px; color: var(--muted); transition: all .22s var(--ease); display: flex; align-items: center; justify-content: center; gap: 6px; }
-.seg button.on { background: linear-gradient(180deg, #2a2f3d, #20242f); color: var(--text); box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 3px 10px rgba(0,0,0,.35); }
+.seg { display: flex; gap: 6px; margin-bottom: 14px; }
+.seg button { flex: none; height: 38px; padding: 0 16px; border-radius: 19px; font-weight: 700; font-size: 14px; color: var(--muted); background: var(--glass); display: flex; align-items: center; justify-content: center; gap: 6px; }
+.seg button.on { background: #fff; color: #120f30; }
+.seg.pills, .sheet .seg { background: rgba(9,8,24,.5); padding: 4px; border-radius: 16px; gap: 4px; }
+.seg.pills button, .sheet .seg button { flex: 1; height: 34px; border-radius: 12px; font-size: 13.5px; background: none; padding: 0 6px; }
+.seg.pills button.on, .sheet .seg button.on { background: #fff; color: #120f30; }
 
 /* ---------- rows ---------- */
-.rows { background: var(--s1); border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); }
-.row { display: flex; align-items: center; gap: 12px; padding: 14px; border-bottom: 1px solid var(--line); cursor: pointer; animation: rise .45s var(--ease) both; }
-.row:last-child { border-bottom: 0; }
-.row .ic { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; flex: none; font-weight: 900; font-size: 18px; overflow: hidden; }
+.rows { display: grid; gap: 8px; }
+.row { display: flex; align-items: center; gap: 12px; padding: 12px; cursor: pointer; border-radius: 18px; background: var(--s1); border: 1px solid var(--line); }
+.row .ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; flex: none; font-size: 21px; overflow: hidden; background: var(--s2); color: #b9a8ff; }
 .row .ic img { width: 100%; height: 100%; object-fit: cover; }
 .row .g { flex: 1; min-width: 0; }
-.row .t { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .t { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .m { color: var(--muted); font-size: 12.5px; margin-top: 2px; font-weight: 500; }
 .row .v { text-align: right; font-weight: 800; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .bar { height: 5px; border-radius: 3px; background: var(--s3); margin-top: 9px; overflow: hidden; }
-.bar i { display: block; height: 100%; background: var(--grad); border-radius: 3px; }
+.bar i { display: block; height: 100%; background: var(--cta); }
 
-.sec-t { font-size: 12px; font-weight: 800; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; margin: 22px 4px 8px; }
+.sec-t { font-size: 17px; font-weight: 800; letter-spacing: -.01em; margin: 22px 2px 10px; }
 
 /* ---------- buttons ---------- */
-.btn { width: 100%; height: 54px; border-radius: 18px; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px;
-       background: var(--grad); color: #fff; transition: transform .15s, opacity .2s; box-shadow: 0 10px 26px rgba(47,123,255,.3); }
+.btn { width: 100%; height: 52px; border-radius: 26px; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px;
+       background: var(--cta); color: #fff; transition: transform .14s, opacity .2s; }
 .btn:active { transform: scale(.98); }
-.btn:disabled { opacity: .45; box-shadow: none; }
-.btn.sec { background: var(--s2); box-shadow: none; border: 1px solid var(--line); }
-.btn.danger { background: transparent; color: var(--red); box-shadow: none; height: 46px; font-size: 15px; }
+.btn:disabled { opacity: .45; }
+.btn.sec { background: #fff; color: #120f30; }
+.btn.danger { background: transparent; color: var(--red); height: 44px; font-size: 15px; }
 .btns { display: grid; gap: 8px; } .btns.two { grid-template-columns: 1fr 1fr; }
 
 /* ---------- empty ---------- */
 .empty { text-align: center; padding: 30px 18px 8px; }
-.empty .orb { width: 96px; height: 96px; border-radius: 32px; margin: 0 auto 16px; display: grid; place-items: center; font-size: 44px;
-              background: radial-gradient(circle at 30% 25%, rgba(160,77,255,.55), rgba(47,123,255,.18)); border: 1px solid var(--line2); box-shadow: 0 12px 34px rgba(122,43,217,.25); }
+.empty .orb { width: 84px; height: 84px; border-radius: 26px; margin: 0 auto 14px; display: grid; place-items: center; color: #c9bbff;
+              background: radial-gradient(circle at 50% 35%, rgba(139,92,246,.45), rgba(74,92,255,.12) 70%); border: 1px solid var(--line2); }
+.empty .orb .ti { font-size: 38px; }
 .empty h3 { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
 .empty p { color: var(--muted); font-size: 14px; max-width: 290px; margin: 0 auto 16px; }
 
-.sk { border-radius: var(--r); background: linear-gradient(90deg, var(--s1) 0%, var(--s2) 50%, var(--s1) 100%); background-size: 200% 100%; animation: sk 1.3s infinite; }
+.sk { border-radius: 18px; background: linear-gradient(90deg, var(--s1) 0%, var(--s2) 50%, var(--s1) 100%); background-size: 200% 100%; animation: sk 1.3s infinite; }
 @keyframes sk { to { background-position: -200% 0; } }
 
 /* ---------- bottom nav ---------- */
-.dock { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 8; display: flex; gap: 8px; align-items: center; }
-.nav { flex: 1; display: flex; padding: 5px; border-radius: 30px; background: rgba(26,29,38,.72); backdrop-filter: blur(26px) saturate(160%); -webkit-backdrop-filter: blur(26px) saturate(160%);
-       border: 1px solid var(--line2); box-shadow: 0 12px 34px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06); }
-.nav button { flex: 1; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 25px;
-              color: var(--dim); font-size: 11px; font-weight: 700; transition: all .25s var(--ease); }
-.nav button .ti { font-size: 23px; transition: transform .25s var(--ease); }
-.nav button.on { color: #fff; background: radial-gradient(120% 120% at 50% 0%, rgba(47,123,255,.55), rgba(160,77,255,.28)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
-.nav button.on .ti { transform: translateY(-1px) scale(1.06); }
-.me { width: 62px; height: 62px; border-radius: 50%; flex: none; padding: 3px; background: var(--grad); box-shadow: 0 10px 26px rgba(122,43,217,.45); transition: transform .2s var(--ease); }
-.me.on { box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 10px 26px rgba(122,43,217,.5); }
-.me .in { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: linear-gradient(135deg, #4b6bff, #8f4dff); font-weight: 900; font-size: 19px; color: #fff; border: 2px solid var(--bg); }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; display: flex; align-items: stretch; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        background: rgba(12,10,32,.9); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--line); }
+.nav { flex: 1; display: flex; }
+.nav button, .me { flex: 1; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 16px;
+              color: var(--dim); font-size: 11px; font-weight: 700; transition: color .2s, background .2s; }
+.nav button .ti { font-size: 24px; }
+.nav button.on, .me.on { color: #fff; background: rgba(109,123,255,.14); }
+.me { flex: 0 0 66px; }
+.me .in { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: linear-gradient(145deg, #7b5cff, #3f4dff); font-weight: 800; font-size: 12px; color: #fff; }
+.me.on .in { box-shadow: 0 0 0 2px #fff; }
 .me .in img { width: 100%; height: 100%; object-fit: cover; }
+.me::after { content: "Профиль"; }
 
 /* ---------- sheet ---------- */
-.veil { position: fixed; inset: 0; background: rgba(0,0,0,.62); z-index: 20; opacity: 0; pointer-events: none; transition: opacity .25s; backdrop-filter: blur(2px); }
+.veil { position: fixed; inset: 0; background: rgba(5,4,16,.62); z-index: 20; opacity: 0; pointer-events: none; transition: opacity .25s; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .veil.open { opacity: 1; pointer-events: auto; }
-.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--s1); border-radius: 30px 30px 0 0; max-height: 93vh; overflow-y: auto;
-         transform: translateY(105%); transition: transform .36s var(--ease); border-top: 1px solid var(--line2); padding: 10px 14px calc(18px + env(safe-area-inset-bottom)); }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; border-radius: 28px 28px 0 0; max-height: 93vh; overflow-y: auto;
+         background: radial-gradient(90% 45% at 50% 0%, rgba(124,82,255,.38), transparent 80%), #12102c; border-top: 1px solid var(--line2);
+         transform: translateY(105%); transition: transform .34s var(--ease); padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); }
 .sheet.open { transform: none; }
-.grab { width: 42px; height: 5px; border-radius: 3px; background: var(--s3); margin: 0 auto 12px; }
-.hero { position: relative; border-radius: 26px; overflow: hidden; aspect-ratio: 1.15; margin-bottom: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
-.hero img { width: 100%; height: 100%; object-fit: cover; }
-.hero::after { content: ""; position: absolute; inset: 40% 0 0 0; background: linear-gradient(transparent, rgba(0,0,0,.75)); }
-.hero .cap { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 1; }
-.hero h2 { font-size: 27px; font-weight: 900; letter-spacing: -.03em; text-shadow: 0 2px 14px rgba(0,0,0,.4); }
-.hero a { color: rgba(255,255,255,.8); font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; }
-.hero .price-big { display: inline-flex; align-items: center; gap: 7px; font-size: 24px; font-weight: 900; margin-top: 8px; padding: 6px 14px 6px 10px; border-radius: 16px; background: rgba(0,0,0,.35); backdrop-filter: blur(10px); }
-.hero .price-big .cur-ico { width: 24px; height: 24px; }
-.attrs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-.attr { background: var(--s2); border: 1px solid var(--line); border-radius: 18px; padding: 11px; }
-.attr small { color: var(--muted); font-size: 11px; font-weight: 700; display: block; }
-.attr b { display: block; font-size: 13.5px; font-weight: 800; margin: 3px 0 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rar { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 8px; background: rgba(47,123,255,.16); color: #82b1ff; }
-.rar.epic { background: rgba(160,77,255,.18); color: #c59bff; }
-.rar.leg { background: rgba(255,200,74,.16); color: var(--gold); }
-.lbl { font-size: 13px; color: var(--muted); font-weight: 700; margin: 4px 4px 8px; }
-.price-box { background: var(--s2); border: 1.5px solid var(--line); border-radius: 20px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; transition: border-color .2s; }
-.price-box:focus-within { border-color: var(--a1); box-shadow: 0 0 0 4px rgba(47,123,255,.12); }
-.price-box input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; font-size: 32px; font-weight: 900; letter-spacing: -.03em; }
+.grab { width: 40px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.18); margin: 0 auto 14px; }
+.hero { position: relative; border-radius: 24px; overflow: hidden; aspect-ratio: 1.25; margin: 0 auto; }
+.hero img { width: 100%; height: 100%; object-fit: contain; }
+.hero-cap { padding: 14px 2px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.hero-cap .hc { flex: 1; min-width: 0; }
+.hero-cap h2 { font-size: 23px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+.hero-cap h2 span { color: var(--muted); }
+.hero-cap a { color: var(--a1); font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; }
+.hero-cap .price-big { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 10px; border-radius: 20px; background: var(--s3); font-size: 19px; font-weight: 800; }
+.hero-cap .price-big .cur-ico { width: 22px; height: 22px; }
+.attrs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.attr { background: var(--glass); border: 1px solid var(--line); border-radius: 16px; padding: 10px 11px; min-width: 0; }
+.attr small { color: var(--muted); font-size: 11.5px; font-weight: 600; display: block; }
+.attr b { display: block; font-size: 13.5px; font-weight: 700; margin: 3px 0 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rar { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 9px; background: rgba(109,123,255,.2); color: #b5bdff; }
+.rar.epic { background: rgba(139,92,246,.25); color: #d2bdff; }
+.rar.leg { background: rgba(255,201,74,.18); color: var(--gold); }
+.lbl { font-size: 13px; color: var(--muted); font-weight: 600; margin: 4px 4px 8px; }
+.price-box { background: rgba(9,8,24,.5); border: 1px solid var(--line2); border-radius: 18px; padding: 10px 10px 10px 16px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.price-box:focus-within { border-color: rgba(109,123,255,.7); }
+.price-box input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
 .price-box input::placeholder { color: var(--dim); }
-.cur { display: flex; background: var(--bg); border-radius: 14px; padding: 3px; flex: none; }
-.cur button { height: 36px; padding: 0 10px; border-radius: 11px; display: flex; align-items: center; gap: 5px; font-weight: 800; font-size: 13px; color: var(--muted); transition: all .2s; }
-.cur button.on { background: var(--s3); color: var(--text); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
-.glink { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--s2); border: 1px solid var(--line); margin-bottom: 8px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.cur { display: flex; background: var(--s2); border-radius: 14px; padding: 3px; flex: none; }
+.cur button { height: 34px; padding: 0 10px; border-radius: 11px; display: flex; align-items: center; gap: 5px; font-weight: 700; font-size: 13px; color: var(--muted); }
+.cur button.on { background: #fff; color: #120f30; }
+.glink { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); margin-bottom: 10px; font-size: 12.5px; color: var(--muted); font-weight: 500; }
 .glink span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.glink .q, .where .q { padding: 7px 12px; border-radius: 11px; background: var(--s1); border: 1px solid var(--line); color: var(--text); font-weight: 800; font-size: 12.5px; }
-.where { padding: 4px 0; }
-.wr { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--line); }
-.wr:last-child { border-bottom: 0; }
+.glink .q, .where .q { height: 34px; padding: 0 14px; border-radius: 17px; background: #fff; color: #120f30; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+.glink .q { background: var(--s3); color: #fff; padding: 0 10px; }
+.where .q .ti { font-size: 15px; color: var(--blue); }
+.wr { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); }
 .wv { flex: 1; display: flex; align-items: center; gap: 7px; font-size: 14px; }
-.wv em { font-style: normal; font-size: 11px; font-weight: 800; color: var(--green, #3ddc84); background: rgba(61,220,132,.12); padding: 3px 7px; border-radius: 8px; }
-.wp { font-weight: 800; font-size: 14px; display: flex; flex-direction: column; align-items: flex-end; }
+.wv b { font-weight: 700; }
+.wv em { white-space: nowrap; font-style: normal; font-size: 11px; font-weight: 700; color: var(--green); background: rgba(62,224,143,.12); padding: 3px 7px; border-radius: 8px; }
+.wp { white-space: nowrap; font-weight: 800; font-size: 14px; display: flex; flex-direction: column; align-items: flex-end; }
 .wp small { font-size: 11px; color: var(--muted); font-weight: 600; }
-.save { display: flex; gap: 8px; align-items: center; padding: 11px 13px; border-radius: 14px; margin-bottom: 8px; background: rgba(61,220,132,.1); border: 1px solid rgba(61,220,132,.25); font-size: 13px; font-weight: 600; }
-.save i { color: #3ddc84; font-size: 18px; }
+.save { display: flex; gap: 8px; align-items: center; padding: 11px 13px; border-radius: 16px; margin-bottom: 8px; background: rgba(62,224,143,.1); border: 1px solid rgba(62,224,143,.25); font-size: 13px; font-weight: 600; }
+.save i { color: var(--green); font-size: 18px; }
 .qa { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.qa-b { padding: 11px 6px; border-radius: 15px; background: var(--s2); border: 1px solid var(--line); color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.qa-b b { font-size: 15px; font-weight: 800; }
-.qa-b small { font-size: 10.5px; color: var(--muted); font-weight: 600; }
-.ab-row { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 18px; background: var(--s2); border: 1px solid var(--line); margin: 10px 0 8px; cursor: pointer; }
-.ab-row.on { border-color: rgba(47,210,122,.45); background: rgba(47,210,122,.08); }
-.ab-row .ic2 { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: #2fd27a22; color: #2fd27a; flex: none; font-size: 19px; }
-.ab-row .g { flex: 1; min-width: 0; } .ab-row .t { font-weight: 800; } .ab-row .m { color: var(--muted); font-size: 12px; margin-top: 1px; }
-.kind-badge.ab { margin-left: 4px; color: #2fd27a; }
-.key-in { flex: 1; min-width: 0; padding: 11px 12px; border-radius: 12px; background: var(--s2); border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 14px; }
-.q-btn { padding: 10px 14px; border-radius: 12px; background: var(--text); color: var(--bg); font-weight: 800; font-size: 13px; flex: none; border: 0; }
-.q-btn.sec { background: var(--s2); color: var(--text); border: 1px solid var(--line); }
+.qa-b { padding: 12px 6px; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.qa-b b { font-size: 17px; font-weight: 800; }
+.qa-b small { font-size: 11px; color: var(--muted); font-weight: 600; }
+.ab-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); margin: 10px 0 8px; cursor: pointer; }
+.ab-row.on { border-color: rgba(62,224,143,.45); background: rgba(62,224,143,.08); }
+.ab-row .ic2 { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: rgba(62,224,143,.15); color: var(--green); flex: none; font-size: 20px; }
+.ab-row .g { flex: 1; min-width: 0; } .ab-row .t { font-weight: 700; } .ab-row .m { color: var(--muted); font-size: 12px; margin-top: 1px; }
+.kind-badge.ab { margin-left: 4px; color: var(--green); }
+.key-in { flex: 1; min-width: 0; padding: 0 14px; height: 42px; border-radius: 21px; background: rgba(9,8,24,.5); border: 1px solid var(--line2); color: var(--text); font: inherit; font-size: 14px; outline: 0; }
+.key-in:focus { border-color: rgba(109,123,255,.7); }
+.q-btn { height: 42px; padding: 0 16px; border-radius: 21px; background: var(--cta); color: #fff; font-weight: 700; font-size: 13.5px; flex: none; border: 0; }
+.q-btn.sec { background: #fff; color: #120f30; }
 .ptip .m { line-height: 1.5; }
 .hint { font-size: 12.5px; color: var(--muted); margin: 2px 4px 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 500; }
-.hint .q { padding: 6px 10px; border-radius: 10px; background: var(--s2); border: 1px solid var(--line); color: var(--text); font-weight: 700; font-size: 12.5px; }
+.hint:not(:has(.q)) { flex-wrap: nowrap; align-items: flex-start; }
+.hint .ti { font-size: 16px; flex: none; margin-top: 1px; }
+.hint .q { height: 30px; padding: 0 12px; border-radius: 15px; background: var(--s3); color: var(--text); font-weight: 700; font-size: 12.5px; }
 .opts { display: grid; gap: 6px; margin-bottom: 16px; }
-.opt { display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: var(--s2); border-radius: 18px; border: 1.5px solid var(--line); transition: all .2s; text-align: left; width: 100%; }
-.opt.on { border-color: var(--a1); background: rgba(47,123,255,.09); }
+.opt { display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: var(--glass); border-radius: 18px; border: 1px solid var(--line); text-align: left; width: 100%; }
+.opt.on { border-color: rgba(109,123,255,.7); background: rgba(74,92,255,.12); }
 .opt .ti { color: var(--muted); } .opt.on .ti { color: var(--a1); }
 .opt .g { flex: 1; font-weight: 700; }
-.opt .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--dim); flex: none; transition: all .2s; }
+.opt .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--dim); flex: none; }
 .opt.on .radio { border: 7px solid var(--a1); }
-.text-in { width: 100%; background: var(--s2); border: 1.5px solid var(--line); border-radius: 18px; padding: 15px; font-size: 15px; font-weight: 600; outline: 0; margin-bottom: 12px; }
-.text-in:focus { border-color: var(--a1); }
-.line { display: flex; align-items: center; gap: 9px; padding: 13px 14px; border-radius: 18px; background: var(--s2); border: 1px solid var(--line); margin-bottom: 8px; font-size: 14px; font-weight: 700; }
-.sheet-t { font-size: 24px; font-weight: 900; letter-spacing: -.03em; margin: 4px 4px 14px; }
+.text-in { width: 100%; background: rgba(9,8,24,.5); border: 1px solid var(--line2); border-radius: 18px; padding: 15px; font-size: 15px; font-weight: 500; outline: 0; margin-bottom: 12px; }
+.text-in:focus { border-color: rgba(109,123,255,.7); }
+.line { display: flex; align-items: center; gap: 9px; padding: 13px 14px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+.sheet-t { font-size: 24px; font-weight: 800; letter-spacing: -.03em; margin: 2px 2px 16px; text-align: center; }
 
-/* ---------- profile ---------- */
-.prof { display: flex; align-items: center; gap: 14px; margin: 6px 2px 16px; }
-.prof .av { width: 68px; height: 68px; border-radius: 50%; padding: 3px; background: var(--grad); flex: none; }
-.prof .av div { width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--bg); overflow: hidden; display: grid; place-items: center; font-size: 26px; font-weight: 900; background: linear-gradient(135deg, #4b6bff, #8f4dff); }
+/* ---------- profile / settings ---------- */
+.prof { display: flex; align-items: center; gap: 14px; margin: 8px 0 14px; }
+.prof .av { width: 62px; height: 62px; border-radius: 50%; flex: none; overflow: hidden; box-shadow: 0 0 0 3px rgba(139,92,246,.5); }
+.prof .av div { width: 100%; height: 100%; display: grid; place-items: center; font-size: 25px; font-weight: 800; background: linear-gradient(145deg, #7b5cff, #3f4dff); }
 .prof .av img { width: 100%; height: 100%; object-fit: cover; }
+.prof .nm { font-size: 23px; font-weight: 800; letter-spacing: -.02em; }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.tile { background: var(--s1); border: 1px solid var(--line); border-radius: 20px; padding: 13px; }
-.tile .ti { font-size: 19px; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.tile b { display: block; font-size: 22px; font-weight: 900; margin-top: 6px; letter-spacing: -.02em; }
+.tile { background: var(--glass); border: 1px solid var(--line); border-radius: 18px; padding: 12px; }
+.tile .ti { font-size: 19px; color: #b9a8ff; }
+.tile b { display: block; font-size: 22px; font-weight: 800; margin-top: 6px; }
 .tile b span { font-size: 13px; color: var(--dim); font-weight: 700; }
 .tile small { color: var(--muted); font-size: 11.5px; font-weight: 600; }
-.pro-card { border-radius: 26px; padding: 20px; position: relative; overflow: hidden; margin-top: 12px;
-            background: radial-gradient(90% 120% at 100% 0%, rgba(255,200,74,.45), transparent 60%), radial-gradient(90% 120% at 0% 100%, rgba(255,77,141,.35), transparent 60%), linear-gradient(135deg, #2d1a5c, #17183a);
-            border: 1px solid rgba(255,200,74,.22); box-shadow: 0 14px 40px rgba(255,170,60,.12); }
-.pro-card h3 { font-size: 22px; font-weight: 900; letter-spacing: -.02em; display: flex; align-items: center; gap: 8px; }
-.pro-card h3 .cur-ico { width: 24px; height: 24px; }
-.pro-card ul { list-style: none; padding: 0; margin: 12px 0 16px; display: grid; gap: 8px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.9); }
-.pro-card li { display: flex; gap: 8px; align-items: center; }
-.pro-card li .ti { color: var(--gold); font-size: 18px; }
-.pro-card .btn { background: linear-gradient(135deg, #ffd66b, #ff9a3d); color: #2a1600; box-shadow: 0 10px 26px rgba(255,170,60,.32); }
+.pro-card { border-radius: 22px; padding: 16px; position: relative; overflow: hidden; margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px;
+            background: radial-gradient(80% 140% at 100% 0%, rgba(255,201,74,.32), transparent 60%), linear-gradient(120deg, #241b5a, #3a1f86); border: 1px solid rgba(255,201,74,.22); }
+.pro-card h3 { font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 7px; width: 100%; }
+.pro-card h3 .cur-ico { width: 20px; height: 20px; }
+.pro-card ul { list-style: none; padding: 0; margin: 4px 0 12px; display: grid; gap: 4px; font-size: 13px; font-weight: 500; color: #d9d4ff; width: 100%; }
+.pro-card li { display: flex; gap: 7px; align-items: center; }
+.pro-card li .ti { color: var(--gold); font-size: 16px; }
+.pro-card .btn { height: 46px; background: #fff; color: #120f30; }
+.pro-card .btn .cur-ico { width: 17px; height: 17px; }
+/* section tiles (settings) */
+.stabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 4px; }
+.stabs button { position: relative; overflow: hidden; height: 104px; border-radius: 22px; padding: 13px 14px; text-align: left; display: flex; flex-direction: column; justify-content: space-between;
+                background: radial-gradient(90% 90% at 100% 100%, rgba(139,92,246,.32), transparent 70%), var(--s1); border: 1px solid var(--line); }
+.stabs button b { font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+.stabs button small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+.stabs button > span:not(.go) { padding-right: 34px; }
+.stabs button .big { position: absolute; right: 13px; top: 13px; font-size: 26px; color: #b9a8ff; }
+.stabs button.wide .big { display: none; }
+.stabs button .go { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #120f30; display: grid; place-items: center; align-self: flex-end; position: relative; z-index: 1; }
+.stabs button .go .ti { font-size: 17px; }
+.stabs button.on { border-color: rgba(109,123,255,.75); background: radial-gradient(90% 90% at 100% 100%, rgba(139,92,246,.5), transparent 70%), #1e1a4d; }
+.stabs button.wide { grid-column: 1 / -1; height: 64px; flex-direction: row; align-items: center; }
+.stabs button.wide .go { align-self: center; }
+.sgrp { display: none; } .sgrp.on { display: block; }
+.sgrp .sec-t:first-child { margin-top: 18px; }
 
-.toast { position: fixed; left: 14px; right: 14px; top: calc(10px + env(safe-area-inset-top)); z-index: 40; padding: 14px 16px; border-radius: 18px;
-         background: rgba(30,34,46,.96); backdrop-filter: blur(16px); border: 1px solid var(--line2); font-weight: 700; font-size: 14px;
+.toast { position: fixed; left: 14px; right: 14px; top: calc(10px + env(safe-area-inset-top)); z-index: 40; padding: 14px 16px; border-radius: 20px;
+         background: rgba(30,27,72,.97); backdrop-filter: blur(16px); border: 1px solid var(--line2); font-weight: 700; font-size: 14px;
          display: flex; align-items: center; gap: 10px; transform: translateY(-150%); transition: transform .4s var(--ease); box-shadow: 0 12px 34px rgba(0,0,0,.5); }
 .toast.show { transform: none; }
 .toast .ti { font-size: 22px; } .toast.ok .ti { color: var(--green); } .toast.err .ti { color: var(--red); }
 .note { color: var(--dim); font-size: 12.5px; text-align: center; margin: 14px 12px 0; line-height: 1.5; font-weight: 500; }
-.spin { width: 20px; height: 20px; border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: rot .7s linear infinite; }
+.spin { width: 20px; height: 20px; border: 2.5px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: rot .7s linear infinite; opacity: .8; }
 @keyframes rot { to { transform: rotate(360deg); } }
 
 /* ---------- market / alerts / settings ---------- */
-.back { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; }
-.back .round { width: 42px; height: 42px; }
-.back h1 { font-size: 24px; font-weight: 900; letter-spacing: -.03em; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.col { background: var(--s1); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; cursor: pointer; animation: rise .45s var(--ease) both; transition: transform .16s var(--ease); }
+.back { display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; }
+.back .round { width: 40px; height: 40px; border-radius: 20px; }
+.back h1 { font-size: 23px; font-weight: 800; letter-spacing: -.03em; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 8px; }
+.col { cursor: pointer; animation: fadein .3s ease both; min-width: 0; transition: transform .14s var(--ease); }
 .col:active { transform: scale(.95); }
-.col .ci { aspect-ratio: 1; background: var(--s2); overflow: hidden; }
-.col .ci img { width: 100%; height: 100%; object-fit: cover; transition: opacity .3s; }
+.col .ci { position: relative; aspect-ratio: 1; background: var(--s2); border-radius: 18px; }
+.col .ci img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; transition: opacity .3s; }
 .col .ci img.load { opacity: 0; }
-.col .cb { padding: 7px 8px 9px; }
-.col .ct { font-weight: 800; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.col .cf { font-size: 11.5px; font-weight: 700; display: flex; align-items: center; gap: 3px; margin-top: 2px; color: var(--text); }
-.col .cf .cur-ico { width: 13px; height: 13px; }
-.col .cs { font-size: 11px; color: var(--muted); font-weight: 600; }
-.filters { display: flex; gap: 6px; overflow-x: auto; margin: 0 -14px 12px; padding: 0 14px; scrollbar-width: none; }
+.col .ci .tag { bottom: -8px; height: 22px; font-size: 11.5px; padding: 0 8px 0 4px; border: 1px solid var(--line); }
+.col .ci .tag .cur-ico { width: 14px; height: 14px; }
+.col .cb { padding: 13px 2px 0; text-align: center; }
+.col .ct { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.col .cs { font-size: 11px; color: var(--dim); font-weight: 600; }
+.filters { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px 10px; padding: 0 16px; scrollbar-width: none; }
 .filters::-webkit-scrollbar { display: none; }
-.fbtn { flex: none; height: 40px; padding: 0 12px; border-radius: 14px; background: var(--s1); border: 1px solid var(--line); display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; color: var(--muted); max-width: 190px; }
+.fbtn { flex: none; height: 38px; padding: 0 13px; border-radius: 19px; background: var(--glass); border: 1px solid var(--line); display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; color: var(--muted); max-width: 200px; }
 .fbtn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fbtn.set { color: var(--text); border-color: rgba(47,123,255,.6); background: rgba(47,123,255,.12); }
+.fbtn .mi { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; flex: none; margin-left: -7px; background: var(--s3); }
+.fbtn .mi img { width: 100%; height: 100%; object-fit: contain; }
+.fbtn.set { color: #120f30; background: #fff; border-color: #fff; }
 .fbtn .x { margin-left: 2px; opacity: .7; font-size: 16px; }
 .sw { width: 18px; height: 18px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
 .stat-line { display: flex; gap: 8px; margin-bottom: 12px; }
-.stat-line div { flex: 1; background: var(--s1); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
+.stat-line div { flex: 1; background: var(--glass); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
 .stat-line small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 600; }
-.stat-line b { display: flex; align-items: center; gap: 5px; font-size: 16px; font-weight: 900; margin-top: 2px; }
-.pick { display: grid; gap: 2px; max-height: 58vh; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
-.prow { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; width: 100%; text-align: left; transition: background .15s; }
-.prow:active, .prow.on { background: var(--s2); }
-.prow .g { flex: 1; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.prow .c { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.stat-line b { display: flex; align-items: center; gap: 5px; font-size: 16px; font-weight: 800; margin-top: 2px; }
+.pick { display: grid; gap: 6px; max-height: 58vh; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
+.prow { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 18px; width: 100%; text-align: left; background: var(--glass); border: 1px solid var(--line); min-height: 58px; }
+.prow:active, .prow.on { border-color: rgba(109,123,255,.75); background: rgba(74,92,255,.14); }
+.prow .g { flex: 1; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
+.prow .c { color: var(--muted); font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+.prow .c .cur-ico { width: 14px; height: 14px; }
 .prow .chk { color: var(--a1); font-size: 20px; }
-.prow .pi { width: 36px; height: 36px; border-radius: 12px; overflow: hidden; background: var(--s2); flex: none; }
+.prow .pi { width: 42px; height: 42px; border-radius: 13px; overflow: hidden; background: var(--s2); flex: none; }
 .prow .pi img { width: 100%; height: 100%; object-fit: cover; }
-.sticky-cta { position: fixed; left: 14px; right: 14px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 7; }
-.sticky-cta .btn { box-shadow: 0 10px 30px rgba(0,0,0,.5), 0 8px 24px rgba(47,123,255,.35); }
-.switch { width: 50px; height: 30px; border-radius: 15px; background: var(--s3); position: relative; flex: none; transition: background .2s; }
+.prow .pi.mdl { background: radial-gradient(circle at 50% 40%, rgba(139,92,246,.45), rgba(38,34,87,.9) 75%); }
+.prow .pi.mdl img { object-fit: contain; padding: 2px; }
+.alert-line { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; margin: 2px 0 14px; border-radius: 20px; text-align: left; font-size: 14px; font-weight: 700;
+              background: radial-gradient(70% 140% at 100% 50%, rgba(139,92,246,.35), transparent 70%), var(--s1); border: 1px solid var(--line); }
+.alert-line > .ti:first-child { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--cta); font-size: 19px; flex: none; }
+.alert-line span { flex: 1; }
+.alert-line small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 1px; }
+.alert-line .go { width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #120f30; display: grid; place-items: center; font-size: 17px; }
+.switch { width: 50px; height: 30px; border-radius: 15px; background: var(--s3); position: relative; flex: none; transition: background .2s; cursor: pointer; }
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .22s var(--ease); box-shadow: 0 2px 6px rgba(0,0,0,.3); }
-.switch.on { background: var(--green); }
+.switch.on { background: var(--cta); }
 .switch.on::after { transform: translateX(20px); }
 .kind { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
-.kind button { padding: 11px 4px; font-size: 11.5px !important; border-radius: 16px; background: var(--s2); border: 1.5px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 800; color: var(--muted); transition: all .2s; }
+.kind button { padding: 11px 4px; font-size: 11.5px; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 5px; font-weight: 700; color: var(--muted); }
 .kind button .ti { font-size: 22px; }
-.kind button.on { border-color: var(--a1); background: rgba(47,123,255,.1); color: var(--text); }
-.kind button.on .ti { color: var(--a1); }
-.frow { display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: var(--s2); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 6px; width: 100%; text-align: left; }
-.frow small { color: var(--muted); font-size: 12px; font-weight: 700; width: 70px; flex: none; }
+.kind button.on { border-color: rgba(109,123,255,.75); background: rgba(74,92,255,.16); color: var(--text); }
+.kind button.on .ti { color: #b5bdff; }
+.frow { display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: var(--glass); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 6px; width: 100%; text-align: left; }
+.frow small { color: var(--muted); font-size: 12.5px; font-weight: 600; width: 78px; flex: none; }
 .frow b { flex: 1; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.frow .ti { color: var(--dim); }
+.frow .ti { color: var(--dim); font-size: 18px; }
 .feed .row { align-items: flex-start; }
-.feed .ic { width: 52px; height: 52px; }
-.feed .t { white-space: normal; font-size: 14px; line-height: 1.3; }
-.feed .m { line-height: 1.35; }
+.feed .ic { width: 50px; height: 50px; }
+.feed .t { white-space: normal; font-size: 14px; line-height: 1.35; font-weight: 600; }
+.feed .m { line-height: 1.4; }
 .feed .time { color: var(--dim); font-size: 11.5px; font-weight: 600; margin-top: 4px; }
-.kind-badge { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 7px; background: var(--s3); color: var(--muted); display: inline-block; margin-top: 6px; }
-.set-row { display: flex; align-items: center; gap: 12px; padding: 14px; border-bottom: 1px solid var(--line); }
+.kind-badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 9px; background: var(--s2); color: #b5bdff; display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; }
+.set-list { display: grid; gap: 0; background: var(--s1); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.sgrp .rows { gap: 0; background: var(--s1); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.sgrp .rows > .row { border-radius: 0; border: 0; border-bottom: 1px solid var(--line); }
+.set-row { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-bottom: 1px solid var(--line); }
 .set-row:last-child { border-bottom: 0; }
 .set-row .ic2 { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.set-row .ic2 .ti { font-size: 20px; }
 .set-row .g { flex: 1; min-width: 0; }
 .set-row .t { font-weight: 700; }
 .set-row .m { color: var(--muted); font-size: 12.5px; margin-top: 1px; }
-.set-row select { background: var(--s3); border: 0; border-radius: 10px; padding: 8px; font-weight: 700; color: var(--text); outline: 0; }
-.connect { border-radius: 24px; padding: 20px; background: radial-gradient(100% 120% at 100% 0%, rgba(47,123,255,.35), transparent 60%), var(--s1); border: 1px solid var(--line2); }
-.connect h3 { font-size: 19px; font-weight: 900; margin-bottom: 6px; }
+.set-row > b { font-weight: 700; font-size: 14px; }
+.set-row select { background: var(--s3); border: 0; border-radius: 10px; padding: 8px; font: inherit; font-weight: 700; color: var(--text); outline: 0; }
+.steps { counter-reset: st; display: grid; gap: 8px; padding: 12px; }
+.steps div { counter-increment: st; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--s2); font-size: 13px; font-weight: 600; line-height: 1.35; }
+.steps div::before { content: counter(st); width: 32px; height: 32px; flex: none; border-radius: 11px; background: rgba(9,8,24,.6); display: grid; place-items: center; font-size: 15px; font-weight: 800; }
+.connect { border-radius: 22px; padding: 20px; background: radial-gradient(100% 120% at 100% 0%, rgba(139,92,246,.4), transparent 60%), var(--s1); border: 1px solid var(--line2); }
+.connect h3 { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
 .connect p { color: var(--muted); font-size: 14px; }
 
 /* ---------- venues ---------- */
-.cmp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
-.cmp button { background: var(--s1); border: 1.5px solid var(--line); border-radius: 16px; padding: 9px 10px; text-align: left; transition: all .2s; }
+.cmp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.cmp button { background: var(--glass); border: 1px solid var(--line); border-radius: 18px; padding: 10px 11px; text-align: left; }
 .cmp button small { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11.5px; font-weight: 700; }
-.cmp button b { display: flex; align-items: center; gap: 4px; font-size: 15.5px; font-weight: 900; margin-top: 3px; white-space: nowrap; }
-.cmp button .cur-ico { width: 14px; height: 14px; }
-.cmp button.best { border-color: rgba(47,210,122,.55); background: rgba(47,210,122,.08); }
+.cmp button b { display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 800; margin-top: 3px; white-space: nowrap; }
+.cmp button .cur-ico { width: 15px; height: 15px; }
+.cmp button.best { border-color: rgba(62,224,143,.5); background: rgba(62,224,143,.09); }
 .cmp button.best small { color: var(--green); }
-.cmp button.sel { box-shadow: inset 0 0 0 1.5px var(--a1); }
-.spread { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: var(--muted); margin: -2px 2px 12px; }
+.cmp button.sel { box-shadow: inset 0 0 0 1.5px #fff; }
+.spread { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 0 2px 12px; }
 .spread b { color: var(--green); }
 .vdot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
-.venue-tag { position: absolute; left: 8px; top: 8px; z-index: 2; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 9px; background: rgba(0,0,0,.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; gap: 5px; }
+.venue-tag { position: absolute; left: 9px; top: 9px; z-index: 2; font-size: 11px; font-weight: 700; height: 24px; padding: 0 8px; border-radius: 12px; background: rgba(9,8,24,.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; gap: 5px; }
 .vchips { display: flex; gap: 6px; margin-bottom: 10px; }
-.vchips button { flex: 1; height: 36px; border-radius: 12px; background: var(--s1); border: 1px solid var(--line); font-size: 13px; font-weight: 800; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
-.vchips button.on { color: var(--text); background: var(--s3); border-color: var(--line2); }
-.col .cbest { font-size: 11px; font-weight: 700; color: var(--green); margin-top: 1px; display: flex; align-items: center; gap: 3px; }
-.col .cbest .cur-ico { width: 12px; height: 12px; }
+.vchips button { flex: 1; height: 36px; border-radius: 18px; background: var(--glass); font-size: 13px; font-weight: 700; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
+.vchips button.on { color: #120f30; background: #fff; }
 .prow .pv { display: flex; flex-direction: column; align-items: flex-end; min-width: 66px; }
 .prow .pv b { display: flex; align-items: center; gap: 3px; font-size: 13.5px; font-weight: 800; }
-.prow .pv b .cur-ico { width: 13px; height: 13px; }
+.prow .pv b .cur-ico { width: 14px; height: 14px; }
 .prow .pv small { color: var(--muted); font-size: 11px; font-weight: 600; }
 
 .pnl { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
-.pnl b { font-size: 16px; font-weight: 900; }
+.pnl b { font-size: 16px; font-weight: 800; }
 .pnl small { font-size: 11.5px; font-weight: 700; }
 .pnl.up, .pnl.up small { color: var(--green); }
-.pnl.down, .pnl.down small { color: #ff6b6b; }
-.arb { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--s1); border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: var(--muted); margin: -4px 0 12px; }
+.pnl.down, .pnl.down small { color: var(--red); }
+.arb { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: var(--muted); margin: -4px 0 12px; }
 .arb .ti { font-size: 18px; flex: none; }
 .arb span { flex: 1; min-width: 0; }
 .arb b { color: var(--text); }
-.arb .pnl-inline { flex: none; color: #ff6b6b; }
-.arb.up { border-color: rgba(47,210,122,.4); background: rgba(47,210,122,.07); }
+.arb .pnl-inline { flex: none; color: var(--red); }
+.arb.up { border-color: rgba(62,224,143,.4); background: rgba(62,224,143,.07); }
 .arb.up .ti, .arb.up .pnl-inline { color: var(--green); }
-.num-in { width: 74px; background: var(--s3); border: 0; border-radius: 10px; padding: 8px; font-weight: 800; color: var(--text); text-align: right; outline: 0; font: inherit; font-weight: 800; }
+.num-in { width: 72px; background: rgba(9,8,24,.5); border: 1px solid var(--line2); border-radius: 12px; padding: 8px; font: inherit; font-weight: 800; color: var(--text); text-align: right; outline: 0; }
+.num-in:focus { border-color: rgba(109,123,255,.7); }
+.unit { color: var(--muted); font-weight: 700; display: inline-flex; align-items: center; min-width: 18px; }
+.unit .cur-ico { width: 16px; height: 16px; }
+.sheet .rows .row { cursor: default; }
+
+/* ================= v3: плотнее, ближе к референсу ================= */
+:root { --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg fill='%23a58cff'%3E%3Cpath fill-opacity='.16' d='M28 18l2.2 6.8 6.8 2.2-6.8 2.2L28 36l-2.2-6.8L19 27l6.8-2.2z'/%3E%3Cpath fill-opacity='.10' d='M122 52l3 9 9 3-9 3-3 9-3-9-9-3 9-3z'/%3E%3Cpath fill-opacity='.14' d='M64 126l1.6 4.9 4.9 1.6-4.9 1.6-1.6 4.9-1.6-4.9-4.9-1.6 4.9-1.6z'/%3E%3Cpath fill-opacity='.08' d='M156 140l2.4 7.2 7.2 2.4-7.2 2.4-2.4 7.2-2.4-7.2-7.2-2.4 7.2-2.4z'/%3E%3Ccircle fill-opacity='.18' cx='92' cy='16' r='1.2'/%3E%3Ccircle fill-opacity='.14' cx='12' cy='96' r='1'/%3E%3Ccircle fill-opacity='.14' cx='150' cy='100' r='1.3'/%3E%3C/g%3E%3C/svg%3E"); }
+body { font-size: 14px; background: radial-gradient(130% 50% at 50% -10%, #2f2580 0%, rgba(47,37,128,.4) 40%, transparent 72%) no-repeat, var(--stars), var(--bg); background-attachment: scroll, fixed, scroll; }
+.top { padding: 8px 14px; }
+.top::after { background: rgba(18,15,50,.82); }
+.brand { font-size: 17px; gap: 7px; }
+.brand .lg { width: 26px; height: 26px; border-radius: 8px; }
+.brand .lg .ti { font-size: 16px; }
+.pill { height: 28px; border-radius: 14px; font-size: 12.5px; background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.06); }
+.pill.val .cur-ico { width: 16px; height: 16px; }
+.wrap { padding: 0 14px; }
+.h1 { font-size: 20px; margin: 6px 2px 2px; letter-spacing: -.02em; }
+.sub { font-size: 12.5px; margin: 0 2px; }
+.sec-t { font-size: 15px; margin: 18px 2px 8px; }
+
+/* hero carousel */
+.hrail { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 14px; margin: 4px -14px 10px; padding: 0 14px; scrollbar-width: none; }
+.hrail::-webkit-scrollbar { display: none; }
+.hcard { flex: none; width: 82%; height: 112px; scroll-snap-align: start; position: relative; border-radius: 20px; padding: 12px 14px; cursor: pointer; overflow: hidden;
+         background: radial-gradient(60% 120% at 82% 50%, rgba(178,102,255,.75), transparent 70%), var(--stars), linear-gradient(115deg, #1e1a4c 30%, #4a22a8); border: 1px solid rgba(255,255,255,.08); }
+.hcard.b { background: radial-gradient(60% 120% at 82% 50%, rgba(80,120,255,.75), transparent 70%), var(--stars), linear-gradient(115deg, #1a1c4e 30%, #2b3bb0); }
+.hcard.c { background: radial-gradient(60% 120% at 82% 50%, rgba(255,110,170,.6), transparent 70%), var(--stars), linear-gradient(115deg, #22183f 30%, #7a2a86); }
+.hcard b { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.01em; position: relative; z-index: 1; }
+.hcard small { display: block; font-size: 12px; color: #cfc8ff; font-weight: 500; margin-top: 1px; position: relative; z-index: 1; max-width: 58%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hcard .chs { position: absolute; left: 14px; bottom: 12px; display: flex; gap: 5px; z-index: 1; }
+.hcard .chs span { height: 24px; padding: 0 8px; border-radius: 8px; background: rgba(8,7,24,.5); font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+.hcard .chs .cur-ico { width: 13px; height: 13px; }
+.hcard .cut { position: absolute; right: 6px; bottom: -8px; width: 112px; height: 112px; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,.45)); }
+.hcard .cut.fb { width: 84px; height: 84px; right: 14px; bottom: 14px; border-radius: 18px; object-fit: cover; }
+
+/* gift rail */
+.rail { margin: 0 -14px 6px; padding: 8px 14px 12px; gap: 7px; }
+.rt, .rt .ri { width: 62px; }
+.rt .ri { height: 62px; border-radius: 14px; }
+.tag { height: 19px; font-size: 10.5px; border-radius: 6px; padding: 0 6px 0 4px; background: rgba(8,7,24,.88); border: 1px solid rgba(255,255,255,.06); }
+.tag .cur-ico { width: 12px; height: 12px; }
+.toolbar { margin-bottom: 12px; }
+.search { height: 42px; border-radius: 14px; font-size: 14px; background: rgba(255,255,255,.05); }
+.round { width: 42px; height: 42px; border-radius: 14px; background: rgba(255,255,255,.05); }
+
+/* collection tiles: illustrated feature tiles */
+.cols { grid-template-columns: 1fr 1fr; gap: 8px; }
+.col { position: relative; height: 138px; border-radius: 20px; overflow: hidden; padding: 12px;
+       background: radial-gradient(70% 70% at 78% 78%, rgba(155,92,255,.55), transparent 75%), var(--stars), linear-gradient(160deg, #1c1846, #2c1f6e); border: 1px solid rgba(255,255,255,.07); }
+.col:nth-child(4n+2), .col:nth-child(4n+3) { background: radial-gradient(70% 70% at 78% 78%, rgba(120,92,255,.5), transparent 75%), var(--stars), linear-gradient(160deg, #1a1a4a, #262a78); }
+.col .cb { padding: 0; text-align: left; position: relative; z-index: 2; }
+.col .ct { font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+.col .cs { font-size: 11.5px; color: #b9b3e6; font-weight: 500; margin-top: 1px; }
+.col .cut { position: absolute; right: -4px; bottom: -6px; width: 104px; height: 104px; object-fit: contain; z-index: 1; filter: drop-shadow(0 10px 18px rgba(0,0,0,.5)); transition: opacity .3s; }
+.col .cut.fb { width: 78px; height: 78px; right: 12px; bottom: 14px; border-radius: 16px; object-fit: cover; }
+.col .cut.load { opacity: 0; }
+.col .tag { left: 12px; bottom: 12px; transform: none; height: 24px; font-size: 12px; padding: 0 8px 0 5px; border-radius: 8px; z-index: 2; background: rgba(8,7,24,.55); }
+.col .tag .cur-ico { width: 14px; height: 14px; }
+.col .go { position: absolute; right: 10px; bottom: 10px; z-index: 3; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: #120f30; display: grid; place-items: center; }
+.col .go .ti { font-size: 15px; }
+.col .ci { display: none; }
+
+/* collection header */
+.back { margin: 2px 0 12px; gap: 8px; }
+.back .round { width: 34px; height: 34px; border-radius: 17px; }
+.back .round .ti { font-size: 18px; }
+.back h1 { font-size: 18px; letter-spacing: -.02em; }
+.hb { height: 34px; padding: 0 13px 0 10px; border-radius: 17px; background: var(--cta); display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; flex: none; }
+.hb .ti { font-size: 17px; }
+.cmp button { border-radius: 16px; padding: 9px 10px; background: rgba(255,255,255,.05); }
+.cmp button b { font-size: 15px; }
+.spread { font-size: 12px; margin-bottom: 10px; }
+.vchips button { height: 32px; font-size: 12.5px; background: rgba(255,255,255,.05); }
+.fbtn { height: 34px; font-size: 12.5px; background: rgba(255,255,255,.05); border-radius: 17px; }
+
+/* item tiles (3 columns, like "what's inside") */
+.grid.g3 { grid-template-columns: repeat(3, 1fr); gap: 10px 7px; }
+.g3 .card { background: none; border: 0; border-radius: 0; overflow: visible; }
+.g3 .card:active { transform: scale(.95); }
+.g3 .art { border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+.g3 .art .tag { left: 6px; bottom: 6px; transform: none; height: 22px; font-size: 11.5px; padding: 0 7px 0 4px; border-radius: 7px; background: rgba(8,7,24,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.g3 .art .tag .cur-ico { width: 13px; height: 13px; }
+.g3 .art .tag.sell { background: var(--cta); border-color: transparent; padding: 0 8px 0 6px; }
+.g3 .art .tag.sell .ti { font-size: 12px; }
+.g3 .art .tag.strike span { text-decoration: line-through; opacity: .6; }
+.g3 .corner { top: 6px; height: 18px; font-size: 10px; padding: 0 5px; border-radius: 6px; }
+.g3 .corner.l { left: 6px; } .g3 .corner.r { right: 6px; }
+.g3 .vd { position: absolute; left: 7px; top: 7px; z-index: 1; width: 18px; height: 18px; border-radius: 50%; background: rgba(8,7,24,.6); display: grid; place-items: center; }
+.g3 .cap { padding: 6px 2px 0; }
+.g3 .cap .t { font-size: 12.5px; }
+.g3 .cap .m { font-size: 11px; }
+.g3 .diff { font-size: 10.5px; padding: 2px 2px 0; }
+
+/* gifts banner / filters */
+.banner { min-height: 112px; border-radius: 20px; padding: 13px 14px; margin: 4px 0 12px;
+          background: radial-gradient(60% 120% at 82% 50%, rgba(178,102,255,.7), transparent 70%), var(--stars), linear-gradient(115deg, #1e1a4c 30%, #4a22a8); }
+.banner h2 { font-size: 15px; }
+.banner p span { height: 24px; font-size: 11.5px; border-radius: 8px; }
+.cats { margin-bottom: 10px; }
+.cat { height: 32px; padding: 0 13px; font-size: 13px; background: rgba(255,255,255,.06); }
+.cat.link { width: 32px; }
+.chip { height: 30px; font-size: 12.5px; background: rgba(255,255,255,.06); }
+.seg button { height: 32px; padding: 0 14px; font-size: 13px; background: rgba(255,255,255,.06); }
+
+/* sheet: item reveal */
+.sheet { padding: 8px 14px calc(16px + env(safe-area-inset-bottom)); background: radial-gradient(80% 38% at 50% 8%, rgba(130,84,255,.5), transparent 80%), var(--stars), #110f2a; }
+.reveal { position: relative; height: 210px; display: grid; place-items: center; margin: -4px 0 0; }
+.reveal::before { content: ""; position: absolute; width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle, var(--glow, rgba(150,110,255,.6)), transparent 68%); filter: blur(6px); }
+.reveal .rv { position: relative; width: 190px; height: 190px; object-fit: contain; filter: drop-shadow(0 14px 22px rgba(0,0,0,.45)); transition: opacity .3s; }
+.reveal .rv.fb { width: 170px; height: 170px; border-radius: 28px; object-fit: cover; }
+.reveal .rv.load { opacity: 0; }
+.rv-cap { text-align: center; margin: 0 0 14px; }
+.rv-cap h2 { font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
+.rv-cap a { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: #b9b3e6; text-decoration: none; margin-top: 2px; }
+.rv-cap .rar { margin-top: 8px; }
+.rv-cap .price-big { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 8px; border-radius: 17px; background: rgba(255,255,255,.08); font-size: 16px; font-weight: 800; margin-top: 10px; }
+.rv-cap .price-big .cur-ico { width: 20px; height: 20px; }
+.kv { display: grid; gap: 6px; margin-bottom: 12px; }
+.kv div { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 42px; padding: 0 14px; border-radius: 14px; background: rgba(255,255,255,.055); font-size: 13.5px; }
+.kv div > span:first-child { color: var(--muted); }
+.kv div > span:last-child { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; min-width: 0; }
+.kv .rar { padding: 2px 6px; font-size: 10.5px; }
+.sheet .btn { height: 48px; border-radius: 24px; font-size: 15px; }
+.sheet .btns.two .btn { font-size: 14.5px; }
+.sheet-t { font-size: 20px; margin-bottom: 14px; }
+.attr { background: rgba(255,255,255,.055); border-color: transparent; }
+.wr, .row, .qa-b, .frow, .opt, .line, .prow, .ab-row, .kind button { background: rgba(255,255,255,.055); border-color: rgba(255,255,255,.05); }
+.row { padding: 10px; border-radius: 16px; }
+.row .ic { width: 42px; height: 42px; border-radius: 12px; }
+.qa-b b { font-size: 15px; }
+
+/* bottom nav: quieter */
+.dock { background: rgba(11,9,30,.92); padding-top: 4px; }
+.nav button, .me { height: 52px; font-size: 10.5px; }
+.nav button .ti { font-size: 23px; }
+.nav button.on, .me.on { background: none; }
+.nav button.on .ti { color: #fff; filter: drop-shadow(0 0 8px rgba(140,120,255,.6)); }
+
+/* profile */
+.prof { margin: 4px 0 12px; gap: 12px; }
+.prof .av { width: 52px; height: 52px; }
+.prof .nm { font-size: 18px; }
+.tile { border-radius: 16px; padding: 10px 12px; background: rgba(255,255,255,.05); }
+.tile b { font-size: 19px; margin-top: 4px; }
+.pro-card { border-radius: 20px; padding: 14px; }
+.pro-card h3 { font-size: 16px; }
+.pro-card .btn { height: 42px; font-size: 14.5px; }
+.stabs { gap: 8px; margin-top: 14px; }
+.stabs button { height: 92px; border-radius: 20px; padding: 12px; background: radial-gradient(80% 80% at 100% 100%, rgba(155,92,255,.4), transparent 72%), var(--stars), linear-gradient(160deg, #1c1846, #2a1f6a); }
+.stabs button b { font-size: 14.5px; }
+.stabs button small { font-size: 11px; }
+.stabs button .big { font-size: 22px; }
+.stabs button .go { width: 26px; height: 26px; }
+.stabs button.wide { height: 56px; }
+.sgrp .rows { border-radius: 18px; }
+.set-row { padding: 11px 12px; }
+.set-row .ic2 { width: 34px; height: 34px; border-radius: 10px; }
+.set-row .t { font-size: 14px; }
+.set-row .m { font-size: 12px; }
+.switch { width: 44px; height: 26px; }
+.switch::after { width: 20px; height: 20px; }
+.switch.on::after { transform: translateX(18px); }
+.btn { height: 48px; border-radius: 24px; font-size: 15px; }
+.empty .orb { width: 72px; height: 72px; border-radius: 22px; }
+.empty .orb .ti { font-size: 32px; }
+.empty h3 { font-size: 17px; }
+.empty p { font-size: 13px; }
+
+/* ================= v4: детали как в референсе ================= */
+.pill { padding: 0 10px 0 6px; gap: 5px; }
+.pill .badge { width: 20px; height: 20px; border-radius: 50%; background: rgba(139,92,246,.28); color: #c9b8ff; }
+.pill .badge .ti { font-size: 12px; }
+.pill.pro .badge { background: rgba(255,201,74,.2); color: var(--gold); }
+.pill .plus { width: 18px; height: 18px; border-radius: 50%; background: var(--cta); display: grid; place-items: center; margin-left: 2px; margin-right: -4px; }
+.pill .plus .ti { font-size: 12px; }
+.hrail { padding-top: 16px; margin-top: -6px; }
+.hcard { overflow: visible; height: 104px; }
+.hcard .cut { bottom: 0; right: 4px; width: 122px; height: 122px; }
+.hcard::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 rgba(255,255,255,.12); pointer-events: none; }
+.col, .stabs button, .banner { box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+.col .go, .stabs button .go, .alert-line .go { background: rgba(255,255,255,.86); }
+.col .tag .ti { font-size: 12px; }
+.rt, .rt .ri { width: 58px; }
+.rt .ri { height: 58px; border-radius: 13px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.rt.first .ri { box-shadow: 0 0 0 2px var(--gold), 0 0 16px rgba(255,201,74,.35); }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 20px; background: rgba(255,255,255,.06); }
+.seg button { background: none; height: 32px; padding: 0 16px; border-radius: 17px; }
+.seg button.on { background: linear-gradient(180deg, #fff, #dcdcf0); color: #120f30; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.cat.on, .chip.on, .vchips button.on, .cur button.on, .fbtn.set { background: linear-gradient(180deg, #fff, #dcdcf0); }
+.btn.sec { background: linear-gradient(180deg, #ffffff, #d9d8ec); color: #120f30; }
+.btn { background: linear-gradient(180deg, #5a6dff, #4250f0); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+.btn .in { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px 0 6px; border-radius: 13px; background: rgba(255,255,255,.2); font-size: 13.5px; font-weight: 800; margin-left: 2px; }
+.btn .in .cur-ico { width: 15px; height: 15px; }
+.reveal .nav-arr { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.12); display: grid; place-items: center; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.reveal .nav-arr .ti { font-size: 18px; }
+.reveal .nav-arr.l { left: 6px; } .reveal .nav-arr.r { right: 6px; }
+.rv-cap .rar { background: linear-gradient(90deg, #7b5cff, #a35cff); color: #fff; padding: 3px 10px; font-size: 11px; }
+.rv-cap .rar.leg { background: linear-gradient(90deg, #ffb340, #ff7a3d); color: #2a1200; }
+.stabs button .big { top: auto; bottom: 8px; right: 42px; font-size: 40px; color: transparent; background: linear-gradient(160deg, #e2d6ff, #8b6cff); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 6px 12px rgba(120,80,255,.5)); }
+.stabs button.wide .big { display: block; bottom: 50%; transform: translateY(50%); right: 50px; font-size: 30px; }
+.sec-t { display: flex; align-items: baseline; justify-content: space-between; }
+.sheet .seg, .seg.pills { display: flex; }
+.sheet .seg button.on, .seg.pills button.on { background: linear-gradient(180deg, #fff, #dcdcf0); }
+.row { box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
 </style>
 </head>
 <body>
@@ -362,8 +637,8 @@ input { font: inherit; color: var(--text); }
 <main id="app"></main>
 <div class="dock">
   <nav class="nav" id="nav">
-    <button data-tab="gifts" class="on"><i class="ti ti-gift"></i>Подарки</button>
-    <button data-tab="market"><i class="ti ti-building-store"></i>Маркет</button>
+    <button data-tab="market" class="on"><i class="ti ti-building-store"></i>Маркет</button>
+    <button data-tab="gifts"><i class="ti ti-gift"></i>Подарки</button>
     <button data-tab="listings"><i class="ti ti-tag"></i>Продажи</button>
     <button data-tab="alerts"><i class="ti ti-bell"></i>Алерты</button>
   </nav>
@@ -378,10 +653,10 @@ const tg = window.Telegram?.WebApp;
 const inTelegram = !!tg?.initData;
 try {
   tg.ready(); tg.expand();
-  tg.setHeaderColor?.("#07080c"); tg.setBackgroundColor?.("#07080c"); tg.setBottomBarColor?.("#07080c");
+  tg.setHeaderColor?.("#15123a"); tg.setBackgroundColor?.("#090818"); tg.setBottomBarColor?.("#0c0a20");
   tg.disableVerticalSwipes?.();
 } catch {}
-const S = { tab: "gifts", state: null, gifts: null, listings: null, watches: null, q: "", col: "all", view: "all", lf: "active" };
+const S = { tab: "market", state: null, gifts: null, listings: null, watches: null, q: "", col: "all", view: "all", lf: "active" };
 
 // ---------- helpers ----------
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -433,10 +708,13 @@ function renderTop() {
   const act = (S.listings || []).filter(l => l.status === "active" && l.currency === "TON");
   const total = act.reduce((a, l) => a + (l.price || 0), 0);
   document.getElementById("top").innerHTML = `
-    <div class="pill press ${pro ? "pro" : ""}" id="planPill"><span class="badge"><i class="ti ${pro ? "ti-crown" : "ti-sparkles"}"></i></span>${pro ? "PRO" : "Free"}</div>
+    <div class="brand"><span class="lg"><i class="ti ti-gift"></i></span>Nomo</div>
     <div class="sp"></div>
-    ${act.length ? `<div class="pill val" title="Сумма твоих объявлений">${TON}${num(total)}<span style="color:var(--muted);font-weight:600;margin-left:4px">в продаже</span></div>` : ""}`;
+    <div class="pill press" id="alPill" title="Алерты"><span class="badge"><i class="ti ti-bell-filled"></i></span>${st?.counts?.watches ?? 0}</div>
+    ${act.length ? `<div class="pill val" title="Сумма твоих объявлений">${TON}${num(total)}</div>` : ""}
+    <div class="pill press ${pro ? "pro" : ""}" id="planPill"><span class="badge"><i class="ti ${pro ? "ti-crown" : "ti-diamond-filled"}"></i></span>${pro ? "PRO" : "Free"}${pro ? "" : '<span class="plus"><i class="ti ti-plus"></i></span>'}</div>`;
   document.getElementById("planPill").onclick = () => { haptic(); go("settings"); };
+  document.getElementById("alPill").onclick = () => { haptic(); go("alerts"); };
   document.getElementById("meIn").innerHTML = avatarHtml();
 }
 
@@ -468,8 +746,9 @@ async function render(fresh = false) {
   try { await ({ gifts: renderGifts, market: renderMarket, listings: renderListings, alerts: renderAlerts, settings: renderSettings })[S.tab](app, fresh); }
   catch (e) { app.innerHTML = `<div class="wrap">${emptyBox("⚠️", "Ошибка", esc(e.message))}</div>`; }
 }
-const emptyBox = (emoji, title, text, btn = "") => `<div class="empty"><div class="orb">${emoji}</div><h3>${esc(title)}</h3><p>${text}</p>${btn}</div>`;
-const skGrid = n => `<div class="grid">${'<div class="sk" style="aspect-ratio:.7"></div>'.repeat(n)}</div>`;
+const EMPTY_ICON = { "⚠️": "ti-alert-triangle", "🔍": "ti-search", "🎁": "ti-gift", "🏷️": "ti-tag", "✅": "ti-circle-check", "🫙": "ti-box-off", "🔔": "ti-bell", "📭": "ti-inbox", "🔒": "ti-lock" };
+const emptyBox = (emoji, title, text, btn = "") => `<div class="empty"><div class="orb"><i class="ti ${EMPTY_ICON[emoji] || "ti-info-circle"}"></i></div><h3>${esc(title)}</h3><p>${text}</p>${btn}</div>`;
+const skGrid = n => `<div class="grid g3">${'<div class="sk" style="aspect-ratio:.8"></div>'.repeat(n + 2)}</div>`;
 
 // ---------- 🎁 gifts ----------
 async function renderGifts(app, fresh) {
@@ -485,17 +764,16 @@ async function renderGifts(app, fresh) {
     && (S.view === "all" || (S.view === "listed" ? g.listing_id : !g.listing_id))
     && (!q || `${g.title} ${g.num} ${g.model} ${g.backdrop} ${g.symbol}`.toLowerCase().includes(q)));
   const bubbles = all.slice(0, 3);
-  const pos = [[62, 10, 70], [78, 52, 54], [86, 6, 44]];
   app.innerHTML = `<div class="wrap">
-    <div class="banner press" id="banner">
-      <h2>${all.length ? `${all.length} ${plural(all.length, "подарок", "подарка", "подарков")} в коллекции` : "Продавай подарки красиво"}</h2>
-      <p>${listedN ? `${listedN} уже в продаже` : "Нажми на подарок, чтобы выставить его"}</p>
-      ${bubbles.map((g, i) => `<div class="bubble" style="left:${pos[i][0]}%;top:${pos[i][1]}%;width:${pos[i][2]}px;height:${pos[i][2]}px;${bgOf(g)};animation-delay:${i * .8}s">${img(g.image)}</div>`).join("")}
+    <div class="banner" id="banner">
+      <div class="bn"><h2>${all.length ? `<b>${all.length}</b> ${plural(all.length, "подарок", "подарка", "подарков")} в профиле` : "Выставляй подарки за пару секунд"}</h2>
+      <p>${all.length ? `<span>${listedN} в продаже</span><span>${all.length - listedN} свободно</span>` : "<span>Скрытый — через кнопку со ссылкой</span>"}</p></div>
+      ${bubbles.length ? `<div class="stack">${bubbles.map(g => `<div class="bubble" style="${bgOf(g)}">${img(g.image)}</div>`).join("")}</div>` : ""}
     </div>
     <div class="cats">
-      ${[["all", "ti-layout-grid", "Все"], ["listed", "ti-bolt", "В продаже"], ["free", "ti-package", "Свободные"]].map(([k, i, t]) =>
-        `<button class="cat press ${S.view === k ? "on" : ""}" data-v="${k}"><span class="sq"><i class="ti ${i}"></i></span>${t}</button>`).join("")}
-      <button class="cat press" id="byLink"><span class="sq"><i class="ti ti-link"></i></span>По ссылке</button>
+      ${[["all", "Все"], ["listed", "В продаже"], ["free", "Свободные"]].map(([k, t]) =>
+        `<button class="cat press ${S.view === k ? "on" : ""}" data-v="${k}">${t}</button>`).join("")}
+      <button class="cat link press" id="byLink" aria-label="Добавить по ссылке" title="Добавить по ссылке"><i class="ti ti-link-plus"></i></button>
     </div>
     ${all.length ? `
       <div class="toolbar"><div class="search"><i class="ti ti-search"></i><input id="q" placeholder="Быстрый поиск" value="${esc(S.q)}"></div>
@@ -503,9 +781,9 @@ async function renderGifts(app, fresh) {
       ${Object.keys(cols).length > 1 ? `<div class="chips">
         <button class="chip ${S.col === "all" ? "on" : ""}" data-c="all">Все коллекции<span class="n">${all.length}</span></button>
         ${Object.entries(cols).map(([c, n]) => `<button class="chip ${S.col === c ? "on" : ""}" data-c="${esc(c)}">${esc(c)}<span class="n">${n}</span></button>`).join("")}</div>` : ""}
-      <div class="grid" id="ggrid">${shown.map((g, i) => giftCard(g, i)).join("")}</div>
+      <div class="grid g3" id="ggrid">${shown.map((g, i) => giftCard(g, i)).join("")}</div>
       ${shown.length ? "" : emptyBox("🔍", "Ничего не найдено", "Попробуй другой запрос или фильтр")}
-    ` : emptyBox("🎁", "Подарков пока нет", "Здесь появятся коллекционные подарки из твоего профиля Telegram. Скрытые можно добавить по ссылке.")}
+    ` : emptyBox("🎁", "Здесь будут твои подарки", "Сюда подтянутся улучшенные подарки из профиля Telegram. Скрытый подарок можно выставить по ссылке — кнопка справа от фильтров.")}
     <div class="note">Показываются подарки, которые видны в твоём профиле Telegram</div>
   </div>`;
   const qi = document.getElementById("q");
@@ -521,10 +799,9 @@ function giftCard(g, i) {
   const l = g.listing_id && (S.listings || []).find(x => x.id === g.listing_id);
   return `<div class="card" data-i="${S.gifts.indexOf(g)}" style="animation-delay:${Math.min(i, 10) * 40}ms">
     <div class="art" style="${bgOf(g)}">${img(g.image)}
-      <span class="corner r">#${g.num}</span>
-      ${g.listing_id ? '<span class="corner l live"><i class="ti ti-bolt" style="font-size:13px"></i>Продаётся</span>' : ""}
-      <div class="ov"><div class="t">${esc(g.title)}</div><div class="m">${esc(g.model)}</div></div></div>
-    <div class="foot">${l ? `<div class="buy">${money(l.price, l.currency)}</div>` : `<div class="buy cta"><i class="ti ti-plus" style="font-size:16px"></i>Продать</div>`}</div></div>`;
+      <span class="corner r">#${g.num}</span>${g.listing_id ? '<span class="corner l live" title="В продаже"><i class="ti ti-bolt" style="font-size:12px"></i></span>' : ""}
+      ${l ? `<span class="tag">${money(l.price, l.currency)}</span>` : `<span class="tag sell"><i class="ti ti-plus"></i>Продать</span>`}</div>
+    <div class="cap"><div class="t">${esc(g.model)}</div><div class="m">${esc(g.title)}</div></div></div>`;
 }
 
 function attrsHtml(g) {
@@ -532,9 +809,9 @@ function attrsHtml(g) {
   return `<div class="attrs">${a("Модель", g.model, g.model_rarity)}${a("Фон", g.backdrop, g.backdrop_rarity)}${a("Узор", g.symbol, g.symbol_rarity)}</div>`;
 }
 function heroHtml(g, extra = "") {
-  return `<div class="hero" style="${bgOf(g)}">${img(g.image.replace(".medium.", ".large."))}
-    <div class="cap"><h2>${esc(g.title)} <span style="opacity:.6">#${g.num}</span></h2>
-    <a href="https://t.me/nft/${esc(g.slug)}" target="_blank"><i class="ti ti-external-link" style="font-size:14px"></i>Открыть в Telegram</a>${extra}</div></div>`;
+  return `<div class="reveal" style="--glow:${g.bg?.[0] || "rgba(150,110,255,.6)"}"><img class="rv fb load" src="${esc(g.image.replace(".medium.", ".large."))}" alt="" onload="this.classList.remove('load')" style="${bgOf(g)}"></div>
+    <div class="rv-cap"><h2>${esc(g.title)} <span style="color:var(--muted)">#${g.num}</span></h2>
+    <a href="https://t.me/nft/${esc(g.slug)}" target="_blank">Открыть в Telegram<i class="ti ti-external-link" style="font-size:13px"></i></a>${extra}</div>`;
 }
 function priceInput(cur, value = "") {
   return `<div class="lbl">Цена</div>
@@ -593,12 +870,12 @@ async function renderListings(app, fresh) {
   const list = S.lf === "active" ? act : sold, lim = S.state.limits.listings;
   app.innerHTML = `<div class="wrap">
     <div class="h1">Продажи</div>
-    <div class="sub">Активных ${act.length}${lim ? ` из ${lim}` : ""} · продано ${sold.length}</div>
+    <div class="sub">Активных ${act.length}${lim ? ` из ${lim}` : ""}, продано ${sold.length}</div>
     <div class="seg" id="lf" style="margin-top:14px">
-      <button data-f="active" class="${S.lf === "active" ? "on" : ""}"><i class="ti ti-bolt" style="font-size:17px"></i>В продаже</button>
-      <button data-f="sold" class="${S.lf === "sold" ? "on" : ""}"><i class="ti ti-circle-check" style="font-size:17px"></i>Продано</button>
+      <button data-f="active" class="${S.lf === "active" ? "on" : ""}">В продаже</button>
+      <button data-f="sold" class="${S.lf === "sold" ? "on" : ""}">Продано</button>
     </div>
-    ${list.length ? `<div class="grid">${list.map((l, i) => listingCard(l, i)).join("")}</div>`
+    ${list.length ? `<div class="grid g3">${list.map((l, i) => listingCard(l, i)).join("")}</div>`
       : S.lf === "active" ? emptyBox("🏷️", "Нет объявлений", "Выбери подарок во вкладке «Подарки» — выставить можно за пару секунд", `<button class="btn" style="max-width:250px;margin:0 auto" id="goGifts"><i class="ti ti-gift"></i>К подаркам</button>`)
       : emptyBox("✅", "Продаж пока нет", "Когда отметишь подарок проданным, он появится здесь")}
   </div>`;
@@ -614,11 +891,11 @@ function diffHtml(l) {
 }
 function listingCard(l, i) {
   const pg = (S.gifts || []).find(x => x.slug === l.slug);
-  const tag = l.status === "sold" ? '<span class="corner l sold">Продано</span>' : l.published ? '<span class="corner l live"><i class="ti ti-speakerphone" style="font-size:13px"></i>В канале</span>' : '<span class="corner l">Черновик</span>';
+  const tag = l.status === "sold" ? '<span class="corner l sold" title="Продано"><i class="ti ti-check" style="font-size:12px"></i></span>' : l.published ? '<span class="corner l live" title="В канале"><i class="ti ti-speakerphone" style="font-size:12px"></i></span>' : '<span class="corner l" title="Черновик"><i class="ti ti-file" style="font-size:12px"></i></span>';
   return `<div class="card" data-id="${l.id}" style="animation-delay:${Math.min(i, 10) * 40}ms">
     <div class="art" style="${bgOf(pg)}">${img(l.image)}<span class="corner r">#${l.num}</span>${tag}
-      <div class="ov"><div class="t">${esc(l.title)}</div><div class="m">${esc(l.model)}</div></div></div>
-    <div class="foot"><div class="buy ${l.status === "sold" ? "strike" : ""}">${money(l.price, l.currency)}</div>${l.status === "sold" ? "" : diffHtml(l)}</div></div>`;
+      <span class="tag ${l.status === "sold" ? "strike" : ""}">${money(l.price, l.currency)}</span></div>
+    <div class="cap"><div class="t">${esc(l.title)}</div><div class="m">${esc(l.model)}</div></div>${l.status === "sold" ? "" : diffHtml(l)}</div>`;
 }
 function listingSheet(l) {
   const sold = l.status === "sold";
@@ -659,6 +936,20 @@ const vdot = v => `<span class="vdot" style="background:${VEN[v]?.c || "#888"}">
 const bgFor = it => it.bg?.[0] ? it : { bg: (MK.attrs?.backdrops || []).find(b => b.name === it.backdrop)?.colors };
 
 const marketOff = () => `<div class="connect"><h3>Маркет подключается</h3><p>Здесь будут все коллекции Telegram-маркета с фильтрами по модели, фону и узору, флоры и самые дешёвые лоты. Источник данных ещё не подключён администратором бота.</p></div>`;
+// one currency across the collection grid: the user's default, falling back to the other only when it is missing
+const colFloor = c => {
+  const stars = S.state?.user?.currency === "STARS";
+  const v = stars ? c.floor_stars : c.best_ton, alt = stars ? c.best_ton : c.floor_stars;
+  if (v) return `${stars ? STAR : TON}${num(v)}`;
+  if (alt) return `${stars ? TON : STAR}${num(alt)}`;
+  return '<span style="color:var(--muted)">нет лотов</span>';
+};
+const wsrv = (u, w) => `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w}&output=webp`;
+const modelImg = (col, name, w = 96) => wsrv(`https://cdn.changes.tg/gifts/models/${col}/png/${name}.png`, w);
+const origImg = id => wsrv(`https://cdn.changes.tg/gifts/originals/${id}/Original.png`, 240);
+// transparent cutout, falls back to the regular (backdrop) picture if the cutout is missing
+const cutImg = (src, fallback, cls = "cut") => `<img class="${cls} load" src="${esc(src)}" alt="" loading="lazy" onload="this.classList.remove('load')"
+  onerror="if(!this.dataset.f&&'${esc(fallback || "")}'){this.dataset.f=1;this.classList.add('fb');this.src='${esc(fallback || "")}'}else this.remove()">`;
 const bestMoney = it => it.ton != null ? money(it.ton, "TON") : money(it.stars, "STARS");
 let PSORT = "count";
 const rarHtml = r => r ? `<span class="rar ${rarClass(r)}">${esc(r)}</span>` : "";
@@ -672,23 +963,34 @@ async function renderMarket(app, fresh) {
   }
   const q = MK.cq.toLowerCase();
   const list = MK.cols.filter(c => !q || c.title.toLowerCase().includes(q));
+  const priced = MK.cols.filter(c => c.best_ton);
+  const cheapest = priced.slice().sort((a, b) => a.best_ton - b.best_ton)[0];
+  const busiest = MK.cols.slice().sort((a, b) => (b.on_sale || 0) - (a.on_sale || 0))[0];
+  const spreadOf = c => { const v = Object.values(c.floors || {}).filter(Boolean); return v.length > 1 ? Math.max(...v) / Math.min(...v) - 1 : 0; };
+  const widest = priced.slice().sort((a, b) => spreadOf(b) - spreadOf(a))[0];
+  const hcard = (c, cls, title, chips) => c ? `<div class="hcard ${cls}" data-id="${c.id}"><b>${title}</b><small>${esc(c.title)}</small>
+      <div class="chs">${chips.map(x => `<span>${x}</span>`).join("")}</div>${cutImg(origImg(c.id), c.image)}</div>` : "";
   app.innerHTML = `<div class="wrap">
-    <div class="h1">Маркет</div><div class="sub">${MK.cols.length} коллекций · Telegram, Portals, MRKT</div>
-    <div style="height:12px"></div>
+    ${q ? "" : `<div class="hrail">
+      ${hcard(cheapest, "", "Самый дешёвый вход", [colFloor(cheapest || {}), `${num(cheapest?.on_sale || 0)} лотов`])}
+      ${widest && spreadOf(widest) > 0.01 ? hcard(widest, "c", "Разница между маркетами", [`+${num((spreadOf(widest) * 100).toFixed(1))}%`, Object.entries(widest.floors).map(([v, x]) => `${VEN[v]?.name || v} ${num(x)}`).join(" / ")]) : ""}
+      ${hcard(busiest, "b", "Больше всего лотов", [`${num(busiest?.on_sale || 0)} лотов`, colFloor(busiest || {})])}
+    </div>`}
     <div class="toolbar"><div class="search"><i class="ti ti-search"></i><input id="cq" placeholder="Найти коллекцию" value="${esc(MK.cq)}"></div>
       <button class="round press" id="mfresh" aria-label="Обновить"><i class="ti ti-refresh"></i></button></div>
+    ${q ? "" : `<div class="rail">${MK.cols.slice(0, 14).map((c, i) =>
+      `<div class="rt ${i === 0 ? "first" : ""}" data-id="${c.id}">${i === 0 ? '<i class="ti ti-crown crown"></i>' : ""}<div class="ri">${img(c.image)}</div><span class="tag">${colFloor(c)}</span></div>`).join("")}</div>
+    <div class="rail-h"><b>Коллекции</b><span>${MK.cols.length}</span></div>`}
     <div class="cols">${list.map((c, i) => `<div class="col" data-id="${c.id}" style="animation-delay:${Math.min(i, 15) * 25}ms">
-      <div class="ci">${img(c.image)}</div>
+      ${cutImg(origImg(c.id), c.image)}<span class="tag">${colFloor(c)}</span><span class="go"><i class="ti ti-chevron-right"></i></span>
       <div class="cb"><div class="ct">${esc(c.title)}</div>
-        <div class="cf">${c.floor_stars ? `${STAR}${num(c.floor_stars)}` : '<span style="color:var(--dim)">нет лотов</span>'}</div>
-        ${c.best_ton ? `<div class="cbest">${TON}от ${num(c.best_ton)}</div>` : ""}
-        <div class="cs">${c.on_sale ? num(c.on_sale) + " в продаже" : "&nbsp;"}</div></div></div>`).join("")}</div>
+        <div class="cs">${c.on_sale ? num(c.on_sale) + " лотов" : "&nbsp;"}</div></div></div>`).join("")}</div>
     ${list.length ? "" : emptyBox("🔍", "Не найдено", "Попробуй другое название")}
   </div>`;
   const ci = document.getElementById("cq");
   ci.oninput = () => { MK.cq = ci.value; const p = ci.selectionStart; renderMarket(app); const n = document.getElementById("cq"); n.focus(); n.setSelectionRange(p, p); };
   document.getElementById("mfresh").onclick = () => { haptic(); renderMarket(app, true); };
-  app.querySelectorAll(".col").forEach(el => el.onclick = () => { haptic(); openCollection(MK.cols.find(c => String(c.id) === el.dataset.id)); render(); });
+  app.querySelectorAll(".col, .rt, .hcard").forEach(el => el.onclick = () => { haptic(); openCollection(MK.cols.find(c => String(c.id) === el.dataset.id)); render(); });
 }
 function openCollection(c, f) {
   MK.col = c; MK.attrs = null; MK.f = f || { model: null, backdrop: null, pattern: null }; MK.items = []; MK.next = ""; MK.cmp = null; MK.v = "all";
@@ -721,21 +1023,21 @@ async function renderCollection(app, fresh) {
   const f = MK.f, any = f.model || f.backdrop || f.pattern;
   const fb = (k, label, icon) => {
     const v = f[k];
-    const lead = k === "backdrop" && v?.colors ? `<span class="sw" style="background:radial-gradient(${v.colors[0]},${v.colors[1]})"></span>` : `<i class="ti ${icon}" style="font-size:17px"></i>`;
+    const lead = k === "backdrop" && v?.colors ? `<span class="sw" style="background:radial-gradient(${v.colors[0]},${v.colors[1]})"></span>`
+      : k === "model" && v ? `<span class="mi">${img(modelImg(c.title, v.name))}</span>` : `<i class="ti ${icon}" style="font-size:17px"></i>`;
     return `<button class="fbtn ${v ? "set" : ""}" data-f="${k}">${lead}<span>${v ? esc(v.name) : label}</span>${v ? `<i class="ti ti-x x" data-clear="${k}"></i>` : '<i class="ti ti-chevron-down" style="font-size:15px"></i>'}</button>`;
   };
   const sorts = { price: "Сначала дешёвые", date: "Сначала новые", num: "По номеру" };
   app.innerHTML = `<div class="wrap">
-    <div class="back"><button class="round press" id="bk"><i class="ti ti-chevron-left"></i></button><h1>${esc(c.title)}</h1></div>
+    <div class="back"><button class="round press" id="bk"><i class="ti ti-chevron-left"></i></button><h1>${esc(c.title)}</h1>
+      <button class="hb press" id="mkAlert" title="Алерт на ${any ? "этот фильтр" : "коллекцию"}"><i class="ti ti-bell-plus"></i>Алерт</button></div>
     ${cmpHtml(any)}
     <div class="vchips" id="vch">${["all", "telegram", "portals", "mrkt"].map(v => `<button data-v="${v}" class="${MK.v === v ? "on" : ""}">${v === "all" ? "Все" : vdot(v) + VEN[v].name}</button>`).join("")}</div>
     <div class="filters">${fb("model", "Модель", "ti-box")}${fb("backdrop", "Фон", "ti-palette")}${fb("pattern", "Узор", "ti-sparkles")}
       <button class="fbtn" data-f="sort"><i class="ti ti-arrows-sort" style="font-size:17px"></i><span>${sorts[MK.sort]}</span></button></div>
-    ${MK.items.length ? `<div class="grid">${MK.items.map((it, i) => marketCard(it, i)).join("")}</div>` : emptyBox("🫙", "Лотов нет", "Под этот фильтр сейчас ничего не продаётся. Поставь алерт — я сообщу, когда появится.")}
+    ${MK.items.length ? `<div class="grid g3">${MK.items.map((it, i) => marketCard(it, i)).join("")}</div>` : emptyBox("🫙", "Лотов нет", "Под этот фильтр сейчас ничего не продаётся. Поставь алерт — я сообщу, когда появится.")}
     ${MK.next ? `<div style="height:10px"></div><button class="btn sec" id="more">Показать ещё</button>` : ""}
-    <div style="height:70px"></div>
-  </div>
-  <div class="sticky-cta"><button class="btn" id="mkAlert"><i class="ti ti-bell-plus"></i>Алерт на ${any ? "этот фильтр" : "коллекцию"}</button></div>`;
+  </div>`;
   document.getElementById("bk").onclick = () => { haptic(); MK.col = null; render(); };
   const pickVenue = v => { haptic(); MK.v = v; refreshCollection(app, false); };
   document.getElementById("vch").onclick = e => { const b = e.target.closest("button"); if (b) pickVenue(b.dataset.v); };
@@ -745,7 +1047,7 @@ async function renderCollection(app, fresh) {
     const clr = e.target.closest("[data-clear]");
     if (clr) { MK.f[clr.dataset.clear] = null; refreshCollection(app); return; }
     if (b.dataset.f === "sort") return sortSheet(app, sorts);
-    attrSheet(b.dataset.f, MK.attrs, MK.f[b.dataset.f], v => { MK.f[b.dataset.f] = v; refreshCollection(app); });
+    attrSheet(b.dataset.f, MK.attrs, MK.f[b.dataset.f], v => { MK.f[b.dataset.f] = v; refreshCollection(app); }, c.title);
   });
   document.getElementById("more")?.addEventListener("click", e => busy(e.currentTarget, async () => { await loadListings(true); renderCollection(app); }));
   app.querySelectorAll(".grid .card").forEach(el => el.onclick = () => { haptic(); itemSheet(MK.items[+el.dataset.i]); });
@@ -763,22 +1065,21 @@ function cmpHtml(any) {
   const tons = vals.map(([, x]) => x.ton), spread = tons.length > 1 ? (Math.max(...tons) / Math.min(...tons) - 1) * 100 : 0;
   return `<div class="cmp">${Object.entries(c).map(([v, x]) => `<button data-v="${v}" class="${v === best && vals.length > 1 ? "best" : ""} ${MK.v === v ? "sel" : ""}">
       <small>${vdot(v)}${x.name}${v === best && vals.length > 1 ? '<i class="ti ti-circle-check-filled" style="margin-left:auto;font-size:14px"></i>' : ""}</small><b>${x.ton != null ? money(x.ton, "TON") : '<span style="color:var(--dim)">—</span>'}</b></button>`).join("")}</div>
-    <div class="spread"><span>Флор${any ? " фильтра" : ""}${spread >= 1 ? ` · разница <b>${num(spread.toFixed(1))}%</b>` : ""}</span>
-      ${c.telegram?.count ? `<span style="margin-left:auto">${num(c.telegram.count)} лотов в TG</span>` : ""}</div>${MK.f.model ? arbHtml(c) : ""}`;
+    <div class="spread"><span>Флор${any ? " фильтра" : ""}${spread >= 1 ? `, разница <b>${num(spread.toFixed(1))}%</b>` : ""}</span>
+      ${c.telegram?.count ? `<span style="margin-left:auto">${num(c.telegram.count)} лотов в Telegram</span>` : ""}</div>${MK.f.model ? arbHtml(c) : ""}`;
 }
 function marketCard(it, i) {
   return `<div class="card" data-i="${i}" style="animation-delay:${Math.min(i, 10) * 35}ms">
-    <div class="art" style="${bgOf(bgFor(it))}">${img(it.image)}<span class="venue-tag">${vdot(it.venue)}${VEN[it.venue]?.name || ""}</span><span class="corner r">#${it.num}</span>
-      <div class="ov"><div class="t">${esc(it.model)}</div><div class="m">${esc(it.backdrop)} · ${esc(it.pattern)}</div></div></div>
-    <div class="foot"><div class="buy cta">${bestMoney(it)}</div>
-      ${it.ton != null && it.stars ? `<div class="diff" style="color:var(--muted)">${STAR}${num(it.stars)}</div>` : ""}</div></div>`;
+    <div class="art" style="${bgOf(bgFor(it))}">${img(it.image)}<span class="vd" title="${VEN[it.venue]?.name || ""}">${vdot(it.venue)}</span><span class="corner r">#${it.num}</span>
+      <span class="tag">${bestMoney(it)}</span></div>
+    <div class="cap"><div class="t">${esc(it.model)}</div><div class="m">${esc(it.backdrop)}</div></div></div>`;
 }
-function attrSheet(kind, attrs, current, onPick) {
+function attrSheet(kind, attrs, current, onPick, colTitle) {
   const [title, list] = { model: ["Модель", attrs.models], backdrop: ["Фон", attrs.backdrops], pattern: ["Узор", attrs.patterns] }[kind];
   openSheet(`<div class="sheet-t">${title}</div>
     <div class="search" style="margin-bottom:8px"><i class="ti ti-search"></i><input id="aq" placeholder="Поиск" autocomplete="off"></div>
     <div class="seg" id="psort" style="margin-bottom:8px"><button data-s="count" class="${PSORT === "count" ? "on" : ""}">Популярные</button><button data-s="price" class="${PSORT === "price" ? "on" : ""}">Дешевле</button><button data-s="rare" class="${PSORT === "rare" ? "on" : ""}">Редкие</button></div>
-    <div class="note" style="text-align:left;margin:-2px 0 6px">Цена — флор на Portals · шт — лотов в Telegram</div>
+    <div class="note" style="margin:-2px 2px 8px">Цена — флор на Portals, шт — лотов в Telegram</div>
     <div class="pick" id="plist"></div>`);
   let q = "";
   const sorters = { count: (a, b) => b.count - a.count, price: (a, b) => (a.floor ?? 1e12) - (b.floor ?? 1e12), rare: (a, b) => (parseFloat(a.rarity) || 99) - (parseFloat(b.rarity) || 99) };
@@ -790,7 +1091,8 @@ function attrSheet(kind, attrs, current, onPick) {
     document.getElementById("plist").innerHTML =
       `<button class="prow ${!current ? "on" : ""}" data-id=""><span class="g">Любой</span>${!current ? '<i class="ti ti-check chk"></i>' : ""}</button>` +
       rows.map(a => `<button class="prow ${current?.id === a.id ? "on" : ""}" data-id="${a.id}">
-        ${kind === "backdrop" ? `<span class="sw" style="width:26px;height:26px;background:radial-gradient(${a.colors[0]},${a.colors[1]})"></span>` : ""}
+        ${kind === "backdrop" ? `<span class="sw" style="width:30px;height:30px;margin:0 5px;background:radial-gradient(${a.colors[0]},${a.colors[1]})"></span>` : ""}
+        ${kind === "model" && colTitle ? `<span class="pi mdl">${img(modelImg(colTitle, a.name))}</span>` : ""}
         <span class="g">${esc(a.name)}</span>${rarHtml(a.rarity)}
         <span class="pv"><b>${a.floor != null ? TON + num(a.floor) : '<span style="color:var(--dim)">—</span>'}</b><small>${a.count ? num(a.count) + " шт" : "нет в TG"}</small></span>
         ${current?.id === a.id ? '<i class="ti ti-check chk"></i>' : ""}</button>`).join("");
@@ -809,13 +1111,24 @@ function openLink(u) { if (inTelegram && tg.openTelegramLink && u.startsWith("ht
 function openNft(slug) { const u = `https://t.me/nft/${slug}`; if (inTelegram && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u); }
 function itemSheet(it) {
   const a = (k, v, r) => `<div class="attr"><small>${k}</small><b>${esc(v || "—")}</b>${rarHtml(r)}</div>`;
-  openSheet(`${heroHtml({ ...it, ...bgFor(it) }, `<div style="margin-top:8px"><span class="price-big" style="display:inline-flex;gap:6px;align-items:center">${bestMoney(it)}</span></div>`)}
-    ${it.ton != null && it.stars ? `<div class="line" style="justify-content:space-between"><span style="color:var(--muted)">В звёздах</span><span style="display:flex;gap:6px;align-items:center">${money(it.stars, "STARS")}</span></div>` : ""}
-    <div class="attrs">${a("Модель", it.model, it.model_rarity)}${a("Фон", it.backdrop, it.backdrop_rarity)}${a("Узор", it.pattern, it.pattern_rarity)}</div>
-    <div class="line" style="justify-content:space-between"><span style="color:var(--muted)">Площадка</span><span style="display:flex;gap:6px;align-items:center;font-weight:800">${vdot(it.venue)}${VEN[it.venue]?.name}</span></div>
-    <div class="glink"><i class="ti ti-link"></i><span>${esc((it.link || "https://t.me/nft/" + it.slug).replace("https://", ""))}</span>
-      <button class="q" id="copyL"><i class="ti ti-copy"></i></button></div>
-    <div class="btns" style="margin-top:4px"><button class="btn" id="buy"><i class="ti ti-shopping-bag"></i>Купить в ${VEN[it.venue]?.name || "Telegram"} · ${num(it.ton ?? it.stars)} ${it.ton != null ? "TON" : "⭐"}</button></div>
+  const bgc = bgFor(it).bg;
+  const kv = (k, v) => `<div><span>${k}</span><span>${v}</span></div>`;
+  const idx = MK.items.indexOf(it);
+  openSheet(`<div class="reveal" style="--glow:${bgc?.[0] || "rgba(150,110,255,.6)"}">${cutImg(modelImg(MK.col?.title || it.title, it.model, 400), it.image, "rv")}
+      ${idx > 0 ? '<button class="nav-arr l" data-step="-1" aria-label="Предыдущий лот"><i class="ti ti-chevron-left"></i></button>' : ""}
+      ${idx >= 0 && idx < MK.items.length - 1 ? '<button class="nav-arr r" data-step="1" aria-label="Следующий лот"><i class="ti ti-chevron-right"></i></button>' : ""}</div>
+    <div class="rv-cap"><h2>${esc(it.model)}</h2>
+      <a href="https://t.me/nft/${esc(it.slug)}" target="_blank">${esc(it.title)} #${it.num}<i class="ti ti-external-link" style="font-size:13px"></i></a>
+      <div>${rarHtml(it.model_rarity)}</div></div>
+    <div class="kv">
+      ${kv("Цена", bestMoney(it))}
+      ${it.ton != null && it.stars ? kv("В звёздах", money(it.stars, "STARS")) : ""}
+      ${kv("Фон", `${bgc ? `<span class="sw" style="width:14px;height:14px;background:radial-gradient(${bgc[0]},${bgc[1] || bgc[0]})"></span>` : ""}${esc(it.backdrop || "—")} ${rarHtml(it.backdrop_rarity)}`)}
+      ${kv("Узор", `${esc(it.pattern || "—")} ${rarHtml(it.pattern_rarity)}`)}
+      ${kv("Площадка", `${vdot(it.venue)}${VEN[it.venue]?.name || "Telegram"}`)}
+    </div>
+    <div class="btns two"><button class="btn sec" id="copyL"><i class="ti ti-copy"></i>Скопировать</button>
+      <button class="btn" id="buy">Купить<span class="in">${bestMoney(it)}</span></button></div>
     <div id="where"><div class="sk" style="height:120px;margin-top:14px"></div></div>
     <div id="profit"></div>
     <div class="sec-t" style="margin-top:18px">Алерт в одно нажатие</div>
@@ -827,7 +1140,8 @@ function itemSheet(it) {
     <button class="btn sec" id="same" style="margin-top:8px"><i class="ti ti-adjustments"></i>Свой алерт на такие же</button>`);
   const url = it.link || `https://t.me/nft/${it.slug}`;
   const direct = it.venue === "portals" && S.prefs?.portals_connected && String(it.id).startsWith("p:");
-  if (direct) document.getElementById("buy").innerHTML = `<i class="ti ti-bolt"></i>Купить сейчас · ${num(it.ton)} TON`;
+  if (direct) document.getElementById("buy").innerHTML = `<i class="ti ti-bolt"></i>Купить<span class="in">${money(it.ton, "TON")}</span>`;
+  sheet.querySelectorAll(".nav-arr").forEach(b => b.onclick = () => { haptic(); itemSheet(MK.items[idx + +b.dataset.step]); });
   document.getElementById("buy").onclick = e => { haptic(); direct ? buyPortals(it, e.currentTarget) : openLink(url); };
   document.getElementById("copyL").onclick = async () => {
     haptic(); try { await navigator.clipboard.writeText(url); toast("Ссылка скопирована"); } catch { toast(url); } };
@@ -869,8 +1183,9 @@ async function portalsBlock(el, prefs, tog, numRow, savePrefs) {
     el.innerHTML = `<div class="set-row"><div class="ic2" style="background:#ff8a3d22;color:#ff8a3d"><i class="ti ti-key"></i></div>
       <div class="g"><div class="t">Ключ Partner API</div><div class="m">Официальный API Portals: покупка в один тап прямо из Nomo и автопокупка по алертам. Ключ хранится зашифрованно и не показывается никому.</div></div></div>
       <div class="set-row" style="gap:8px"><input class="key-in" id="pkey" type="password" autocomplete="off" placeholder="portals_…"><button class="q-btn" id="pcon">Подключить</button></div>
-      <div class="set-row ptip"><div class="g"><div class="m">1. Открой Portals → профиль → Partner API и скопируй ключ.<br>2. Для покупок включи там «Разрешить запись по API» — заработает через 24 ч.<br>3. Бесплатный тариф: аккаунт старше 7 дней, действие на маркете за 14 дней и баланс от 10 TON.</div></div>
-      <button class="q-btn sec" id="papp">Открыть</button></div>`;
+      <div class="steps ptip"><div>Открой Portals → профиль → Partner API и скопируй ключ</div><div>Включи там «Разрешить запись по API» — покупки заработают через 24 ч</div>
+        <div>Бесплатный тариф: аккаунт старше 7 дней, сделка на маркете за 14 дней, баланс от 10 TON</div></div>
+      <div class="set-row"><div class="g"><div class="m">Ключ ещё не получен?</div></div><button class="q-btn sec" id="papp">Открыть Portals</button></div>`;
     document.getElementById("papp").onclick = () => { haptic(); openLink(d.app_link); };
     document.getElementById("pcon").onclick = e => busy(e.currentTarget, async () => {
       const key = document.getElementById("pkey").value.trim();
@@ -914,7 +1229,7 @@ function whereHtml(it, c, model) {
     <div class="rows where">${rows.map(([v, x], i) => `<div class="wr">
       <span class="wv">${vdot(v)}<b>${VEN[v].name}</b>${i === 0 ? '<em>дешевле всего</em>' : ""}</span>
       <span class="wp">${num(x.lot.ton)} TON${x.lot.num ? `<small>#${x.lot.num}</small>` : ""}</span>
-      <button class="q" data-v="${v}" data-buy="${esc(x.lot.link || "https://t.me/nft/" + x.lot.slug)}">${v === "portals" && S.prefs?.portals_connected ? "⚡ Купить" : "Купить"}</button></div>`).join("")}</div>`;
+      <button class="q" data-v="${v}" data-buy="${esc(x.lot.link || "https://t.me/nft/" + x.lot.slug)}">${v === "portals" && S.prefs?.portals_connected ? '<i class="ti ti-bolt"></i>Купить' : "Купить"}</button></div>`).join("")}</div>`;
 }
 
 
@@ -962,7 +1277,7 @@ const KINDS = {
   change: { icon: "ti-activity", name: "Движение", desc: "Сообщу, если флор изменится на N% вверх или вниз" },
   upgrade: { icon: "ti-arrow-big-up-lines", name: "Улучшение", desc: "Сообщу, когда кто-то улучшит подарок под фильтр — с номером и владельцем" },
 };
-const curSign = c => c === "STARS" ? "⭐" : "TON";
+const curSign = c => c === "STARS" ? "Stars" : "TON";
 function alertCond(a) {
   if (a.kind === "listing") return [a.price ? `до ${num(a.price)} ${curSign(a.currency)}` : "", a.pct ? `−${a.pct}% от флора` : ""].filter(Boolean).join(" и ");
   if (a.kind === "floor") return `флор ≤ ${num(a.price)} ${curSign(a.currency)}`;
@@ -970,23 +1285,23 @@ function alertCond(a) {
   return `флор ±${a.pct}%`;
 }
 const ago = ts => { const d = Date.now() / 1000 - ts; return d < 60 ? "только что" : d < 3600 ? `${Math.floor(d / 60)} мин назад` : d < 86400 ? `${Math.floor(d / 3600)} ч назад` : `${Math.floor(d / 86400)} дн назад`; };
-const FEED_ICON = { drop: "🆕", undercut: "⚠️", floor: "🎯", change: "📊", listing: "⚡", upgrade: "🔼", autobuy: "🤖" };
+const FEED_ICON = { drop: "ti-sparkles", undercut: "ti-alert-triangle", floor: "ti-target-arrow", change: "ti-activity", listing: "ti-bolt", upgrade: "ti-arrow-big-up-lines", autobuy: "ti-robot" };
 
 async function renderAlerts(app) {
   app.innerHTML = `<div class="wrap"><div class="h1">Алерты</div><div class="sk" style="height:48px;margin:14px 0"></div><div class="sk" style="height:260px"></div></div>`;
   const [rules, feed] = await Promise.all([api("/api/alerts"), api("/api/notifications")]);
   const lim = S.state.limits.watches;
   app.innerHTML = `<div class="wrap">
-    <div class="h1">Алерты</div><div class="sub">Уведомления приходят в чат с ботом · правил ${rules.length}${lim ? "/" + lim : ""}</div>
+    <div class="h1">Алерты</div><div class="sub">Уведомления приходят в чат с ботом. Правил ${rules.length}${lim ? " из " + lim : ""}</div>
     <div class="seg" id="at" style="margin:14px 0">
       <button data-t="rules" class="${AL.tab === "rules" ? "on" : ""}">Правила</button>
-      <button data-t="feed" class="${AL.tab === "feed" ? "on" : ""}">Лента${feed.length ? " · " + feed.length : ""}</button></div>
+      <button data-t="feed" class="${AL.tab === "feed" ? "on" : ""}">Лента${feed.length ? ` <span style="color:var(--dim)">${feed.length}</span>` : ""}</button></div>
     ${!S.state.market ? marketOff() : AL.tab === "rules" ? '<button class="btn" id="newAlert" style="margin-bottom:14px"><i class="ti ti-plus"></i>Новый алерт</button>' : ""}
     ${!S.state.market && !rules.length && !feed.length ? "" : AL.tab === "rules" ? (rules.length ? `<div class="rows">${rules.map((a, i) => `
         <div class="row" data-id="${a.id}" style="animation-delay:${i * 35}ms">
           <div class="ic" style="background:var(--s2)">${img(a.image)}</div>
           <div class="g"><div class="t">${esc(a.title)}</div>
-            <div class="m">${[a.model, a.backdrop, a.pattern].filter(Boolean).map(esc).join(" · ") || "Вся коллекция"}</div>
+            <div class="m">${[a.model, a.backdrop, a.pattern].filter(Boolean).map(esc).join(", ") || "Вся коллекция"}</div>
             <span class="kind-badge"><i class="ti ${KINDS[a.kind].icon}" style="font-size:11px"></i> ${KINDS[a.kind].name}: ${esc(alertCond(a))}</span>
             ${a.kind === "upgrade" ? "" : `<span class="kind-badge" style="margin-left:4px">${(a.currency === "STARS" ? ["telegram"] : a.venues || []).map(v => vdot(v)).join(" ")}</span>`}
             ${a.autobuy ? '<span class="kind-badge ab"><i class="ti ti-robot" style="font-size:11px"></i> автопокупка</span>' : ""}</div>
@@ -995,7 +1310,7 @@ async function renderAlerts(app) {
       : emptyBox("🔔", "Ни одного правила", "Ставь алерт на коллекцию, модель, фон или узор — и не пропускай выгодные лоты"))
       : (feed.length ? `<div class="rows feed">${feed.map((n, i) => `
         <div class="row" data-slug="${esc(n.slug)}" data-link="${esc(n.link || "")}" style="animation-delay:${Math.min(i, 12) * 30}ms">
-          <div class="ic" style="background:var(--s2);font-size:22px">${n.image ? img(n.image) : FEED_ICON[n.kind] || "🔔"}</div>
+          <div class="ic">${n.image ? img(n.image) : `<i class="ti ${FEED_ICON[n.kind] || "ti-bell"}"></i>`}</div>
           <div class="g"><div class="t">${n.title}</div>${n.text ? `<div class="m">${n.text}</div>` : ""}<div class="time">${ago(n.ts)}</div></div>
         </div>`).join("")}</div>` : emptyBox("📭", "Пока тихо", "Здесь будут все уведомления: новые лоты, флоры, новые подарки"))}
   </div>`;
@@ -1090,7 +1405,7 @@ function alertSheet(pre) {
       if (what === "col") return colPicker(c => { st.col = c; st.attrs = null; st.f = { model: null, backdrop: null, pattern: null }; draw(); });
       if (!st.col) return toast("Сначала выбери коллекцию", "err");
       if (!st.attrs) { try { st.attrs = await api(`/api/market/attributes?gift_id=${st.col.id}&title=${encodeURIComponent(st.col.title)}`); } catch (e) { return toast(e.message, "err"); } }
-      attrSheet(what, st.attrs, st.f[what], v => { st.f[what] = v; draw(); });
+      attrSheet(what, st.attrs, st.f[what], v => { st.f[what] = v; draw(); }, st.col.title);
     });
     document.getElementById("saveA").onclick = e => busy(e.currentTarget, async () => {
       keep();
@@ -1110,7 +1425,7 @@ async function colPicker(onPick) {
   openSheet(`<div class="sheet-t">Коллекция</div><div class="search" style="margin-bottom:8px"><i class="ti ti-search"></i><input id="cpq" placeholder="Найти коллекцию" autocomplete="off"></div><div class="pick" id="cpl"></div>`);
   const draw = q => {
     document.getElementById("cpl").innerHTML = MK.cols.filter(c => !q || c.title.toLowerCase().includes(q)).map(c =>
-      `<button class="prow" data-id="${c.id}"><span class="pi">${img(c.image)}</span><span class="g">${esc(c.title)}</span><span class="c">${c.floor_stars ? "от " + num(c.floor_stars) + " ⭐" : ""}</span></button>`).join("");
+      `<button class="prow" data-id="${c.id}"><span class="pi">${img(c.image)}</span><span class="g">${esc(c.title)}</span><span class="c">${c.floor_stars ? "от " + num(c.floor_stars) + STAR : ""}</span></button>`).join("");
     document.querySelectorAll("#cpl .prow").forEach(b => b.onclick = () => { haptic(); onPick(MK.cols.find(c => String(c.id) === b.dataset.id)); });
   };
   draw(""); document.getElementById("cpq").oninput = e => draw(e.target.value.toLowerCase());
@@ -1125,17 +1440,21 @@ async function renderSettings(app) {
   const tog = (key, icon, color, title, sub) => `<div class="set-row"><div class="ic2" style="background:${color}22;color:${color}"><i class="ti ${icon}"></i></div>
     <div class="g"><div class="t">${title}</div><div class="m">${sub}</div></div><div class="switch ${prefs[key] ? "on" : ""}" data-pref="${key}"></div></div>`;
   const numRow = (key, color, icon, title, sub, unit) => `<div class="set-row"><div class="ic2" style="background:${color}22;color:${color}"><i class="ti ${icon}"></i></div>
-    <div class="g"><div class="t">${title}</div><div class="m">${sub}</div></div><input class="num-in" data-num="${key}" inputmode="decimal" value="${esc(prefs[key] ?? "")}"><span style="color:var(--muted);font-weight:700">${unit}</span></div>`;
+    <div class="g"><div class="t">${title}</div><div class="m">${sub}</div></div><input class="num-in" data-num="${key}" inputmode="decimal" value="${esc(prefs[key] ?? "")}"><span class="unit">${unit === "⭐" ? STAR : unit}</span></div>`;
   const hours = sel => `<option value="">—</option>` + [...Array(24).keys()].map(h => `<option value="${h}" ${sel === h ? "selected" : ""}>${String(h).padStart(2, "0")}:00</option>`).join("");
   app.innerHTML = `<div class="wrap">
     <div class="prof"><div class="av"><div>${avatarHtml()}</div></div>
-      <div><div style="font-size:23px;font-weight:900;letter-spacing:-.03em">${esc(u.name || "Продавец")}</div>
-        <div class="sub" style="margin:2px 0 0">${u.pro ? `<span style="color:var(--gold);font-weight:700">★ PRO до ${esc(u.pro_until)}</span>` : "Бесплатный тариф"}</div></div></div>
+      <div><div class="nm">${esc(u.name || "Продавец")}</div>
+        <div class="sub" style="margin:4px 0 0">${u.pro ? `<span style="color:var(--brass);font-weight:600">PRO до ${esc(u.pro_until)}</span>` : "Бесплатный тариф"}</div></div></div>
     <div class="tiles">${tile("ti-tag", c.listings, l.listings, "объявлений")}${tile("ti-speakerphone", c.channels, l.channels, "каналов")}${tile("ti-bell", c.watches, l.watches, "алертов")}</div>
     ${u.pro ? "" : `<div class="pro-card"><h3>${STAR}Nomo PRO</h3>
       <ul><li><i class="ti ti-check"></i>Безлимит объявлений и каналов</li><li><i class="ti ti-check"></i>Безлимит алертов на лоты и флоры</li><li><i class="ti ti-check"></i>Поддержка развития проекта</li></ul>
-      <button class="btn" id="buy">Подключить за ${st.pro_price} ⭐</button></div>`}
-    <div class="sec-t">Уведомления</div>
+      <button class="btn" id="buy">Подключить за ${st.pro_price} ${STAR}</button></div>`}
+    <div class="stabs" id="stabs">${[["notif", "Уведомления", "Лоты, флоры, тихие часы", "ti-bell"], ["buy", "Portals", prefs.portals_connected ? "Подключён, автопокупка" : "Покупка в один тап", "ti-bolt"],
+        ["profit", "Выгода", "Комиссии и переводы", "ti-calculator"], ["chan", "Каналы", st.channels.length ? `${st.channels.length} подключено` : "Посты с подарками", "ti-speakerphone"], ["gen", "Валюта", "TON или Stars по умолчанию", "ti-coins"]].map(([k, t, d, ic], i) =>
+      `<button data-sec="${k}" class="${(S.sec || "notif") === k ? "on" : ""} ${i === 4 ? "wide" : ""}"><i class="ti ${ic} big"></i><span><b>${t}</b><small>${d}</small></span><span class="go"><i class="ti ti-chevron-right"></i></span></button>`).join("")}</div>
+    <section class="sgrp" data-g="notif">
+    <div class="sec-t">О чём сообщать в чат</div>
     <div class="rows">
       ${tog("snipes", "ti-bolt", "#2f7bff", "Новые лоты", "По твоим правилам «Новый лот»")}
       ${tog("floor_alerts", "ti-chart-line", "#a04dff", "Флоры", "Цель по флору и резкие движения")}
@@ -1144,8 +1463,16 @@ async function renderSettings(app) {
       ${tog("undercut", "ti-alert-triangle", "#ffc84a", "Тебя перебили", "Флор упал ниже цены твоего объявления")}
       ${tog("post_updates", "ti-refresh", "#ff4d8d", "Обновлять посты", "Менять флор в постах канала автоматически")}
     </div>
-    <div class="sec-t">Portals · покупка и автопокупка</div>
+    <div class="sec-t">Тихие часы</div>
+    <div class="rows"><div class="set-row"><div class="ic2" style="background:#8b92a522;color:#8b92a5"><i class="ti ti-moon"></i></div>
+      <div class="g"><div class="t">Без звука</div><div class="m">В это время уведомления придут беззвучно</div></div>
+      <select id="qf">${hours(prefs.quiet_from)}</select><span style="color:var(--dim)">–</span><select id="qt">${hours(prefs.quiet_to)}</select></div></div>
+    </section>
+    <section class="sgrp" data-g="buy">
+    <div class="sec-t">Portals: покупка и автопокупка</div>
     <div class="rows" id="ptl"><div class="sk" style="height:76px;margin:10px"></div></div>
+    </section>
+    <section class="sgrp" data-g="profit">
     <div class="sec-t">Расчёт выгоды</div>
     <div class="rows">
       ${tog("profit_calc", "ti-calculator", "#2fd27a", "Считать выгоду", "В лоте и в коллекции — где купить и где продать")}
@@ -1156,17 +1483,23 @@ async function renderSettings(app) {
       ${numRow("transfer_stars", "#ffc84a", "ti-send", "Перевод на маркет", "Telegram → Portals / MRKT", "⭐")}
       ${numRow("withdraw_stars", "#8b92a5", "ti-download", "Вывод с маркета", "Portals / MRKT → Telegram", "⭐")}
     </div>
-    <div class="sec-t">Тихие часы</div>
-    <div class="rows"><div class="set-row"><div class="ic2" style="background:#8b92a522;color:#8b92a5"><i class="ti ti-moon"></i></div>
-      <div class="g"><div class="t">Без звука</div><div class="m">В это время уведомления придут беззвучно</div></div>
-      <select id="qf">${hours(prefs.quiet_from)}</select><span style="color:var(--dim)">–</span><select id="qt">${hours(prefs.quiet_to)}</select></div></div>
-    <div class="sec-t">Каналы</div>
-    <div class="rows">${st.channels.length ? st.channels.map(ch => `<div class="row" style="cursor:default"><div class="ic" style="background:rgba(47,123,255,.15);color:var(--a1)"><i class="ti ti-speakerphone"></i></div><div class="g"><div class="t">${esc(ch.title)}</div><div class="m">Подключён</div></div><i class="ti ti-circle-check" style="color:var(--green)"></i></div>`).join("")
+    </section>
+    <section class="sgrp" data-g="chan">
+    <div class="sec-t">Каналы для постов</div>
+    <div class="rows">${st.channels.length ? st.channels.map(ch => `<div class="row" style="cursor:default"><div class="ic" style="background:var(--s2);color:var(--brass)"><i class="ti ti-speakerphone"></i></div><div class="g"><div class="t">${esc(ch.title)}</div><div class="m">Подключён</div></div><i class="ti ti-circle-check" style="color:var(--green)"></i></div>`).join("")
       : `<div class="row" style="cursor:default"><div class="ic" style="background:var(--s2);color:var(--muted)"><i class="ti ti-plus"></i></div><div class="g"><div class="t">Подключи канал</div><div class="m">Добавь @${esc(st.bot)} админом с правом публикации и редактирования — он подключится сам</div></div></div>`}</div>
+    </section>
+    <section class="sgrp" data-g="gen">
     <div class="sec-t">Валюта по умолчанию</div>
-    <div class="seg" id="defcur"><button data-c="TON" class="${u.currency === "TON" ? "on" : ""}">${TON}TON</button><button data-c="STARS" class="${u.currency === "STARS" ? "on" : ""}">${STAR}Stars</button></div>
+    <div class="seg pills" id="defcur"><button data-c="TON" class="${u.currency === "TON" ? "on" : ""}">${TON}TON</button><button data-c="STARS" class="${u.currency === "STARS" ? "on" : ""}">${STAR}Stars</button></div>
+    <div class="note">Цены в сетке маркета и новые объявления будут в этой валюте</div>
+    </section>
     <div style="height:20px"></div>
   </div>`;
+  const showSec = k => { S.sec = k; app.querySelectorAll(".sgrp").forEach(g => g.classList.toggle("on", g.dataset.g === k));
+    app.querySelectorAll("#stabs button").forEach(b => b.classList.toggle("on", b.dataset.sec === k)); };
+  showSec(S.sec || "notif");
+  document.getElementById("stabs").onclick = e => { const b = e.target.closest("button"); if (b) { haptic(); showSec(b.dataset.sec); } };
   const savePrefs = async b => { try { await api("/api/prefs", { method: "POST", body: b }); S.prefs = await api("/api/prefs"); return true; } catch (e) { toast(e.message, "err"); return false; } };
   app.querySelectorAll("[data-pref]").forEach(sw => sw.onclick = async () => { haptic(); const on = !sw.classList.contains("on"); sw.classList.toggle("on", on);
     if (!await savePrefs({ [sw.dataset.pref]: on })) sw.classList.toggle("on", !on); });
