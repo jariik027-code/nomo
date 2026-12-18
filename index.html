@@ -631,6 +631,204 @@ body { font-size: 14px; background: radial-gradient(130% 50% at 50% -10%, #2f258
 .sheet .seg button.on, .seg.pills button.on { background: linear-gradient(180deg, #fff, #dcdcf0); }
 .row { box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
 
+/* ================= v6: нейтральная тема ================= */
+:root {
+  --bg: #000; --s1: #141416; --s2: #1f1f22; --s3: #2c2c30; --line: rgba(255,255,255,.07); --line2: rgba(255,255,255,.12);
+  --glass: rgba(255,255,255,.08); --text: #fff; --muted: rgba(235,235,245,.58); --dim: rgba(235,235,245,.3);
+  --blue: #0a84ff; --blue2: #0a84ff; --violet: #8e8e93; --a1: #0a84ff;
+  --green: #30d158; --red: #ff453a; --gold: #ffd60a;
+  --cta: #0a84ff; --stars: none;
+  --tr: rgba(255,255,255,.1); --tr2: rgba(255,255,255,.16);
+}
+body { background: #000; font-family: -apple-system, BlinkMacSystemFont, Inter, Roboto, "Segoe UI", sans-serif; letter-spacing: -.003em; }
+::selection { background: rgba(10,132,255,.4); }
+
+/* chrome */
+.top::after { background: rgba(0,0,0,.72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(255,255,255,.06); }
+.brand { font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+.brand .lg { width: 26px; height: 26px; border-radius: 7px; background: #fff; color: #000; box-shadow: none; }
+.brand .lg .ti { font-size: 16px; filter: none; }
+.pill { background: var(--tr); border: 0; color: #fff; }
+.pill .badge { background: none; color: rgba(255,255,255,.7); width: 16px; }
+.pill.pro .badge { color: var(--gold); }
+.pill .plus { background: #fff; color: #000; }
+.dock { background: rgba(0,0,0,.78); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-top: 1px solid rgba(255,255,255,.07); }
+.nav button, .me { color: rgba(235,235,245,.42); }
+.nav button.on, .me.on { color: #fff; background: none; }
+.nav button.on .ti { color: #fff; filter: none; }
+.me .in, .prof .av div { background: #3a3a3e; color: #fff; }
+.prof .av { box-shadow: none; }
+
+/* surfaces: one flat grey, hairline edge, no glow */
+.hcard, .hcard.b, .hcard.c, .col, .col:nth-child(4n+2), .col:nth-child(4n+3), .banner, .stabs button, .connect, .alert-line, .pro-card {
+  background: var(--s1); border: 1px solid var(--line); box-shadow: none; }
+.hcard::after { display: none; }
+.stabs button.on { background: var(--s2); border-color: rgba(255,255,255,.22); }
+.stabs button .big { color: rgba(255,255,255,.88); background: none; -webkit-background-clip: border-box; background-clip: border-box; filter: none; font-size: 30px; }
+.stabs button.wide .big { font-size: 24px; }
+.pro-card { background: linear-gradient(180deg, #1c1a14, var(--s1) 70%); border-color: rgba(255,214,10,.16); }
+
+/* hero */
+.hrail { padding-top: 10px; margin-bottom: 10px; gap: 8px; }
+.hcard { height: 92px; border-radius: 18px; padding: 12px 14px; overflow: hidden; }
+.hcard b { font-size: 15px; font-weight: 700; }
+.hcard small { color: var(--muted); font-size: 12px; }
+.hcard .chs span { background: var(--tr); border-radius: 7px; height: 22px; font-size: 11.5px; font-weight: 600; }
+.hcard .cut { width: 92px; height: 92px; right: 8px; bottom: 0; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+
+/* search & round */
+.search, .round { background: var(--s1); border: 1px solid var(--line); }
+.search { border-radius: 12px; height: 40px; }
+.round { border-radius: 12px; width: 40px; height: 40px; }
+
+/* gift rail */
+.rail { gap: 8px; padding: 6px 14px 12px; }
+.rt, .rt .ri { width: 60px; }
+.rt .ri { height: 60px; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.rt .tag { bottom: -7px; height: 18px; border-radius: 9px; font-size: 10px; font-weight: 600; background: #1f1f22; border: 2px solid #000; padding: 0 6px 0 3px; }
+.rt.first .ri { box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 0 0 2px #000, 0 0 0 3.5px rgba(255,255,255,.85); }
+.rt .crown, .rt.first::before { filter: none; }
+
+/* collection tiles: image in a quiet well, text under control */
+.cols { gap: 8px; }
+.col { aspect-ratio: auto; height: 172px; border-radius: 18px; padding: 12px 12px 0; }
+.col .ct { font-size: 15px; font-weight: 700; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.col .cs { font-size: 12px; color: var(--muted); margin-top: 1px; }
+.col .cut { width: 96px; height: 96px; aspect-ratio: auto; left: 50%; right: auto; transform: translateX(-50%); bottom: 34px; filter: drop-shadow(0 8px 12px rgba(0,0,0,.55)); }
+.col .cut.fb { width: 72px; height: 72px; bottom: 44px; }
+.col .tag { left: 10px; bottom: 10px; height: 26px; border-radius: 9px; background: var(--tr); border: 0; font-size: 12.5px; font-weight: 700; padding: 0 9px 0 6px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.col .go { right: 10px; bottom: 10px; width: 26px; height: 26px; background: var(--tr); color: #fff; box-shadow: none; }
+.col .go .ti { font-size: 15px; }
+
+/* translucent controls */
+.cat, .chip, .vchips button, .fbtn, .seg, .attr, .cmp button, .cur button { background: var(--tr); border-color: transparent; color: #fff; }
+.seg button { background: none; }
+.seg button.on, .sheet .seg button.on, .seg.pills button.on, .cat.on, .chip.on, .vchips button.on, .cur button.on, .fbtn.set {
+  background: #fff; color: #000; box-shadow: none; }
+.hb { background: var(--tr); color: #fff; }
+.q-btn, .buy.sell, .g3 .art .tag.sell { background: #fff; color: #000; }
+.switch.on { background: var(--green); }
+.bar i { background: #fff; }
+.alert-line > .ti:first-child { background: var(--tr); color: #fff; }
+
+/* buttons: white primary, frosted secondary */
+.btn { background: #fff; color: #000; box-shadow: none; font-weight: 650; }
+.btn.sec { background: var(--tr2); color: #fff; box-shadow: none; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.btn.danger { background: rgba(255,69,58,.12); color: var(--red); }
+.btn .in { background: rgba(0,0,0,.08); color: #000; }
+.btn.sec .in { background: var(--tr); color: #fff; }
+.pro-card .btn { background: #fff; color: #000; }
+
+/* lot tiles */
+.g3 .art { border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+.g3 .art .tag { background: rgba(0,0,0,.55); border: 0; }
+.g3 .vd { background: rgba(0,0,0,.5); }
+
+/* rarity: neutral chip, colour only in text */
+.rar, .rv-cap .rar, .kv .rar { background: var(--tr); color: rgba(255,255,255,.85); }
+.rar.epic { color: #bf9bff; } .rv-cap .rar.leg, .rar.leg { background: rgba(255,214,10,.14); color: var(--gold); }
+
+/* sheet: plain dark card, glow only from the gift's own backdrop */
+.sheet { background: #1c1c1e; border-top: 0; border-radius: 22px 22px 0 0; }
+.sheet .grab, .sheet::before { background: rgba(255,255,255,.22); }
+.reveal::before { opacity: .55; filter: blur(18px); }
+.reveal .nav-arr { background: var(--tr); border: 0; }
+.rv-cap a { color: var(--muted); }
+/* grouped list instead of separate pills */
+.kv { gap: 0; border-radius: 14px; overflow: hidden; background: #2c2c2e; }
+.kv div { background: none; border-radius: 0; height: 44px; position: relative; }
+.kv div + div::before { content: ""; position: absolute; left: 14px; right: 0; top: 0; height: 1px; background: rgba(255,255,255,.08); }
+.kv div > span:first-child { color: var(--muted); }
+.wr, .row, .qa-b, .frow, .opt, .line, .prow, .ab-row, .kind button { background: #2c2c2e; border-color: transparent; box-shadow: none; }
+.page .wr, .page .row, main .row { background: var(--s1); border: 1px solid var(--line); }
+
+/* misc */
+.empty .orb { background: var(--s1); border: 1px solid var(--line); color: rgba(255,255,255,.8); }
+.prow .pi.mdl { background: #2c2c2e; }
+.sgrp .rows, .rows { background: var(--s1); border-color: var(--line); }
+.set-row .ic2 { filter: saturate(.85); }
+.tile { background: var(--s1); border: 1px solid var(--line); }
+.sk { background: linear-gradient(90deg, #111113 0%, #1b1b1e 50%, #111113 100%); background-size: 200% 100%; }
+.tag { background: rgba(0,0,0,.6); }
+.stabs button .go, .alert-line .go { background: var(--tr); color: #fff; }
+.tile .ti, .tile i { color: rgba(255,255,255,.62); }
+.banner p span, .banner .chip { background: var(--tr); color: rgba(255,255,255,.8); }
+
+/* ---- v7: поиск, сортировки, цена, движение ---- */
+.search { position: relative; }
+.search .sx { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--tr); color: #fff; display: grid; place-items: center; }
+.search .sx .ti { font-size: 14px; }
+.search .sx[hidden] { display: none; }
+.search input { padding-right: 34px; }
+.sr-h { display: flex; align-items: baseline; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 2px 8px; }
+.sr-h:first-child { margin-top: 4px; }
+.sr-h span { color: var(--dim); font-weight: 500; }
+.sr-list { border-radius: 14px; overflow: hidden; background: var(--s1); border: 1px solid var(--line); }
+.sr-m, .sr-lot { width: 100%; display: flex; align-items: center; gap: 12px; padding: 9px 12px; background: none; border: 0; color: #fff; text-align: left; font: inherit; position: relative; }
+.sr-m + .sr-m::before { content: ""; position: absolute; left: 64px; right: 0; top: 0; height: 1px; background: var(--line); }
+.sr-lot { background: var(--s1); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.sr-mi, .sr-im { flex: none; width: 40px; height: 40px; border-radius: 10px; overflow: hidden; background: var(--s2); display: grid; place-items: center; }
+.sr-im { width: 52px; height: 52px; border-radius: 12px; }
+.sr-mi img, .sr-im img { width: 100%; height: 100%; object-fit: cover; }
+.sr-mi img { object-fit: contain; padding: 3px; }
+.sr-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sr-tx b { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-tx small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 5px; }
+.sr-pr { flex: none; font-size: 14px; font-weight: 650; display: inline-flex; align-items: center; gap: 4px; color: #fff; }
+.sr-pr .ti { font-size: 18px; color: var(--muted); }
+.sr-wait { display: grid; place-items: center; padding: 40px 0; color: var(--muted); }
+/* sort: segmented, always visible */
+.srt { display: flex; gap: 2px; padding: 3px; margin: 2px 0 10px; border-radius: 12px; background: var(--tr); position: relative; }
+.srt button { flex: 1; height: 32px; border: 0; border-radius: 9px; background: none; color: rgba(255,255,255,.72); font: inherit; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; transition: background .22s var(--ease), color .22s var(--ease); }
+.srt button .ti { font-size: 15px; }
+.srt button.on { background: #fff; color: #000; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+/* price range */
+.prange { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; }
+.prange .pl { font-size: 12.5px; color: var(--muted); margin-right: 2px; white-space: nowrap; }
+.prange label { flex: 1; min-width: 0; }
+.prange input { width: 100%; height: 34px; border-radius: 10px; border: 1px solid transparent; background: var(--tr); color: #fff; font: inherit; font-size: 13.5px; padding: 0 10px; outline: none; transition: border-color .2s, background .2s; }
+.prange input:focus { border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.13); }
+.prange input::placeholder { color: var(--dim); }
+.prange .pd { width: 8px; height: 1.5px; background: var(--dim); flex: none; }
+.reset { flex: none; height: 34px; padding: 0 11px; border-radius: 10px; border: 0; background: rgba(255,69,58,.14); color: #ff6961; font: inherit; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+.reset .ti { font-size: 15px; }
+.note { font-size: 12px; color: var(--muted); margin: -4px 2px 10px; line-height: 1.4; }
+.note.warn { color: #ffb340; }
+.g3 .dl { position: absolute; right: 6px; bottom: 6px; z-index: 1; height: 20px; padding: 0 6px; border-radius: 6px; background: var(--green); color: #002a0c; font-size: 11px; font-weight: 750; display: inline-flex; align-items: center; }
+.grid.dim { opacity: .45; transition: opacity .2s; pointer-events: none; }
+/* chips and venue buttons: smooth state change */
+.vchips button, .cat, .chip, .fbtn, .seg button, .cmp button { transition: background .22s var(--ease), color .22s var(--ease), transform .14s var(--ease); }
+/* no staggered pop-in on grids */
+.col, .card { animation: none; }
+/* press feedback */
+.press, .col, .card, .sr-m, .sr-lot, .btn, .round, .hb, .fbtn, .cat, .chip, .vchips button, .srt button, .stabs button, .qa-b, .nav button, .me { transition-property: transform, background, color, opacity; transition-duration: .16s; transition-timing-function: var(--ease); }
+.press:active, .col:active, .sr-m:active, .sr-lot:active, .round:active, .hb:active, .fbtn:active, .cat:active, .chip:active, .vchips button:active, .srt button:active, .stabs button:active, .qa-b:active { transform: scale(.96); }
+.btn:active { transform: scale(.98); opacity: .9; }
+.sr-m:active { background: rgba(255,255,255,.05); transform: none; }
+/* tab bar: icon lifts on switch */
+.nav button .ti { transition: transform .28s var(--ease); }
+.nav button.on .ti { transform: translateY(-1px) scale(1.06); }
+/* screen change */
+@keyframes pagein { from { opacity: 0; transform: translateX(18px); } }
+@keyframes pageback { from { opacity: 0; transform: translateX(-18px); } }
+.wrap.enter { animation: pagein .26s var(--ease) both; }
+.wrap.enter-b { animation: pageback .26s var(--ease) both; }
+/* sheet: spring-like open, follows the finger */
+.sheet { transition: transform .34s cubic-bezier(.2,.9,.25,1); will-change: transform; }
+/* lot paging */
+@keyframes slr { from { opacity: 0; transform: translateX(40px) scale(.96); } }
+@keyframes sll { from { opacity: 0; transform: translateX(-40px) scale(.96); } }
+.reveal.sl-r .rv { animation: slr .28s var(--ease) both; }
+.reveal.sl-l .rv { animation: sll .28s var(--ease) both; }
+/* blur only on bars and sheet buttons, not on grid tiles (weak phones) */
+.col .tag, .g3 .art .tag { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.col .tag { background: rgba(0,0,0,.55); }
+.srt button { flex: 1 1 auto; padding: 0 8px; }
+.srt button[data-s="deal"] { flex-grow: 1.4; }
+.search:focus-within { border-color: rgba(255,255,255,.28); }
+.note { text-align: left; }
+@media (prefers-reduced-motion: reduce) { .wrap.enter, .wrap.enter-b, .reveal .rv { animation: none !important; } .sheet { transition: none; } }
+
 /* ================= scrollbars: прокрутка есть, полос нет ================= */
 html, body { overflow-x: hidden; max-width: 100%; }
 html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
@@ -662,7 +860,7 @@ const tg = window.Telegram?.WebApp;
 const inTelegram = !!tg?.initData;
 try {
   tg.ready(); tg.expand();
-  tg.setHeaderColor?.("#15123a"); tg.setBackgroundColor?.("#090818"); tg.setBottomBarColor?.("#0c0a20");
+  tg.setHeaderColor?.("#000000"); tg.setBackgroundColor?.("#000000"); tg.setBottomBarColor?.("#000000");
   tg.disableVerticalSwipes?.();
 } catch {}
 const S = { tab: "market", state: null, gifts: null, listings: null, watches: null, q: "", col: "all", view: "all", lf: "active" };
@@ -700,7 +898,7 @@ async function api(path, opts = {}) {
       body: opts.body ? JSON.stringify(opts.body) : undefined });
   } catch { throw new Error("Нет связи с сервером"); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "Что-то пошло не так");
+  if (!res.ok) { const err = new Error(data.error || "Что-то пошло не так"); err.status = res.status; throw err; }
   return data;
 }
 async function busy(btn, fn) {
@@ -736,9 +934,22 @@ function openSheet(html) {
 function closeSheet() { sheet.classList.remove("open"); veil.classList.remove("open"); document.body.classList.remove("lock"); try { tg.BackButton.hide(); } catch {} }
 veil.onclick = closeSheet;
 try { tg.BackButton.onClick(closeSheet); } catch {}
-let touchY = null;
-sheet.addEventListener("touchstart", e => { touchY = sheet.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
-sheet.addEventListener("touchend", e => { if (touchY != null && e.changedTouches[0].clientY - touchY > 90) closeSheet(); touchY = null; });
+let drag = null;
+sheet.addEventListener("touchstart", e => { drag = sheet.scrollTop <= 0 ? { y: e.touches[0].clientY, dy: 0, t: Date.now() } : null; }, { passive: true });
+sheet.addEventListener("touchmove", e => {
+  if (!drag) return;
+  const dy = e.touches[0].clientY - drag.y;
+  if (dy <= 0 || sheet.scrollTop > 0) { if (drag.dy) { sheet.style.transform = ""; veil.style.opacity = ""; } drag.dy = 0; return; }
+  drag.dy = dy; sheet.style.transition = "none"; sheet.style.transform = `translateY(${dy}px)`; veil.style.opacity = String(Math.max(0, 1 - dy / 420));
+}, { passive: true });
+sheet.addEventListener("touchend", () => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  sheet.style.transition = ""; veil.style.opacity = "";
+  const fast = d.dy / Math.max(1, Date.now() - d.t) > 0.5;
+  if (d.dy > 120 || (fast && d.dy > 40)) closeSheet();
+  sheet.style.transform = "";
+});
 
 // ---------- nav ----------
 function go(tab) { if (tab === S.tab) { if (tab === "market" && MK.col) { MK.col = null; render(); } return; } S.tab = tab; setNav(); render(); window.scrollTo({ top: 0 }); }
@@ -939,7 +1150,8 @@ function listingSheet(l) {
 }
 
 // ---------- 🏪 market ----------
-const MK = { cols: null, col: null, attrs: null, f: { model: null, backdrop: null, pattern: null }, sort: "price", items: [], next: "", counts: {}, cmp: null, v: "all", cq: "" };
+const MK = { cols: null, col: null, attrs: null, f: { model: null, backdrop: null, pattern: null }, sort: "price", items: [], next: "", counts: {}, cmp: null, v: "all", cq: "",
+  sr: null, sq: 0, st: null, pmin: "", pmax: "", skipped: [], err: "", enter: "" };
 const VEN = { telegram: { name: "Telegram", c: "#2f9bff" }, portals: { name: "Portals", c: "#ff8a3d" }, mrkt: { name: "MRKT", c: "#b46bff" } };
 const vdot = v => `<span class="vdot" style="background:${VEN[v]?.c || "#888"}"></span>`;
 const bgFor = it => it.bg?.[0] ? it : { bg: (MK.attrs?.backdrops || []).find(b => b.name === it.backdrop)?.colors };
@@ -970,8 +1182,6 @@ async function renderMarket(app, fresh) {
     app.innerHTML = `<div class="wrap"><div class="h1">Маркет</div><div class="sk" style="height:46px;margin:14px 0"></div><div class="cols">${'<div class="sk" style="aspect-ratio:.75"></div>'.repeat(9)}</div></div>`;
     MK.cols = await api("/api/market/collections");
   }
-  const q = MK.cq.toLowerCase();
-  const list = MK.cols.filter(c => !q || c.title.toLowerCase().includes(q));
   const priced = MK.cols.filter(c => c.best_ton);
   const cheapest = priced.slice().sort((a, b) => a.best_ton - b.best_ton)[0];
   const busiest = MK.cols.slice().sort((a, b) => (b.on_sale || 0) - (a.on_sale || 0))[0];
@@ -979,55 +1189,122 @@ async function renderMarket(app, fresh) {
   const widest = priced.slice().sort((a, b) => spreadOf(b) - spreadOf(a))[0];
   const hcard = (c, cls, title, chips) => c ? `<div class="hcard ${cls}" data-id="${c.id}"><b>${title}</b><small>${esc(c.title)}</small>
       <div class="chs">${chips.map(x => `<span>${x}</span>`).join("")}</div>${cutImg(origImg(c.id), c.image)}</div>` : "";
-  app.innerHTML = `<div class="wrap">
-    ${q ? "" : `<div class="hrail">
-      ${hcard(cheapest, "", "Самый дешёвый вход", [colFloor(cheapest || {}), `${num(cheapest?.on_sale || 0)} лотов`])}
-      ${widest && spreadOf(widest) > 0.01 ? hcard(widest, "c", "Разница между маркетами", [`+${num((spreadOf(widest) * 100).toFixed(1))}%`, Object.entries(widest.floors).map(([v, x]) => `${VEN[v]?.name || v} ${num(x)}`).join(" / ")]) : ""}
-      ${hcard(busiest, "b", "Больше всего лотов", [`${num(busiest?.on_sale || 0)} лотов`, colFloor(busiest || {})])}
-    </div>`}
-    <div class="toolbar"><div class="search"><i class="ti ti-search"></i><input id="cq" placeholder="Найти коллекцию" value="${esc(MK.cq)}"></div>
+  app.innerHTML = `<div class="wrap ${MK.enter || ""}">
+    <div id="mhero" ${MK.cq ? 'hidden' : ""}><div class="hrail">
+      ${hcard(cheapest, "", "Минимальный флор", [colFloor(cheapest || {}), `${num(cheapest?.on_sale || 0)} лотов`])}
+      ${widest && spreadOf(widest) > 0.01 ? hcard(widest, "c", "Спред между маркетами", [`+${num((spreadOf(widest) * 100).toFixed(1))}%`, Object.entries(widest.floors).map(([v, x]) => `${VEN[v]?.name || v} ${num(x)}`).join(" / ")]) : ""}
+      ${hcard(busiest, "b", "Больше всего на продаже", [`${num(busiest?.on_sale || 0)} лотов`, colFloor(busiest || {})])}
+    </div></div>
+    <div class="toolbar"><div class="search"><i class="ti ti-search"></i><input id="cq" placeholder="Коллекция, модель, номер или ссылка" value="${esc(MK.cq)}" autocomplete="off" enterkeyhint="search">
+      <button class="sx" id="cqx" aria-label="Очистить" ${MK.cq ? "" : "hidden"}><i class="ti ti-x"></i></button></div>
       <button class="round press" id="mfresh" aria-label="Обновить"><i class="ti ti-refresh"></i></button></div>
-    ${q ? "" : `<div class="rail">${MK.cols.slice(0, 14).map((c, i) =>
-      `<div class="rt ${i === 0 ? "first" : ""}" data-id="${c.id}">${i === 0 ? '<i class="ti ti-crown crown"></i>' : ""}<div class="ri">${img(c.image)}</div><span class="tag">${colFloor(c)}</span></div>`).join("")}</div>
-    <div class="rail-h"><b>Коллекции</b><span>${MK.cols.length}</span></div>`}
-    <div class="cols">${list.map((c, i) => `<div class="col" data-id="${c.id}" style="animation-delay:${Math.min(i, 15) * 25}ms">
+    <div id="mbody">${marketBody()}</div>
+  </div>`;
+  MK.enter = "";
+  const ci = document.getElementById("cq"), cx = document.getElementById("cqx");
+  const onQ = () => {
+    MK.cq = ci.value; cx.hidden = !MK.cq; document.getElementById("mhero").hidden = !!MK.cq;
+    drawMarketBody(app);
+    clearTimeout(MK.st);
+    const q = MK.cq.trim();
+    if (q.length < 2) { MK.sr = null; return; }
+    MK.st = setTimeout(async () => {
+      const my = ++MK.sq;
+      try { const r = await api("/api/market/search?q=" + encodeURIComponent(q)); if (my === MK.sq) { MK.sr = { q, ...r }; drawMarketBody(app); } }
+      catch { if (my === MK.sq) { MK.sr = { q, collections: [], models: [], lot: null, failed: true }; drawMarketBody(app); } }
+    }, 250);
+  };
+  ci.oninput = onQ;
+  ci.onkeydown = e => { if (e.key === "Enter") ci.blur(); };
+  cx.onclick = () => { haptic(); ci.value = ""; onQ(); ci.focus(); };
+  document.getElementById("mfresh").onclick = () => { haptic(); renderMarket(app, true); };
+  app.querySelectorAll(".hcard").forEach(el => el.onclick = () => { haptic(); openCollection(MK.cols.find(c => String(c.id) === el.dataset.id)); render(); });
+  bindMarketBody(app);
+}
+function marketBody() {
+  const q = MK.cq.trim().toLowerCase();
+  const sr = MK.sr && MK.sr.q.toLowerCase() === q ? MK.sr : null;
+  const hit = new Set((sr?.collections || []).map(c => String(c.id)));
+  const list = MK.cols.filter(c => !q || c.title.toLowerCase().includes(q) || hit.has(String(c.id)));
+  const colTile = (c, i) => `<div class="col" data-id="${c.id}">
       ${cutImg(origImg(c.id), c.image)}<span class="tag">${colFloor(c)}</span><span class="go"><i class="ti ti-chevron-right"></i></span>
       <div class="cb"><div class="ct">${esc(c.title)}</div>
-        <div class="cs">${c.on_sale ? num(c.on_sale) + " лотов" : "&nbsp;"}</div></div></div>`).join("")}</div>
-    ${list.length ? "" : emptyBox("🔍", "Не найдено", "Попробуй другое название")}
-  </div>`;
-  const ci = document.getElementById("cq");
-  ci.oninput = () => { MK.cq = ci.value; const p = ci.selectionStart; renderMarket(app); const n = document.getElementById("cq"); n.focus(); n.setSelectionRange(p, p); };
-  document.getElementById("mfresh").onclick = () => { haptic(); renderMarket(app, true); };
-  app.querySelectorAll(".col, .rt, .hcard").forEach(el => el.onclick = () => { haptic(); openCollection(MK.cols.find(c => String(c.id) === el.dataset.id)); render(); });
+        <div class="cs">${c.on_sale ? num(c.on_sale) + " лотов" : "&nbsp;"}</div></div></div>`;
+  if (!q) return `<div class="rail">${MK.cols.slice(0, 14).map((c, i) =>
+      `<div class="rt ${i === 0 ? "first" : ""}" data-id="${c.id}">${i === 0 ? '<i class="ti ti-crown crown"></i>' : ""}<div class="ri">${img(c.image)}</div><span class="tag">${colFloor(c)}</span></div>`).join("")}</div>
+    <div class="rail-h"><b>Коллекции</b><span>${MK.cols.length}</span></div>
+    <div class="cols">${MK.cols.map(colTile).join("")}</div>`;
+  const pending = q.length >= 2 && !sr;
+  const lot = sr?.lot;
+  const lotHtml = lot ? `<div class="sr-h">Подарок</div>
+    <button class="sr-lot press" id="srLot"><span class="sr-im" style="${bgOf(lot)}">${img(lot.image)}</span>
+      <span class="sr-tx"><b>${esc(lot.title)} #${lot.num}</b><small>${esc(lot.model || "")}${lot.backdrop ? " · " + esc(lot.backdrop) : ""}</small>
+        <small>${lot.ton != null ? `${vdot(lot.venue)}${VEN[lot.venue]?.name || "Telegram"}` : `Не продаётся${lot.owner ? ", владелец " + esc(lot.owner) : ""}`}</small></span>
+      <span class="sr-pr">${lot.ton != null ? money(lot.ton, "TON") : '<i class="ti ti-external-link"></i>'}</span></button>` : "";
+  const models = (sr?.models || []).slice(0, 12);
+  const modelsHtml = models.length ? `<div class="sr-h">Модели <span>${models.length}</span></div>
+    <div class="sr-list">${models.map((m, i) => `<button class="sr-m press" data-mi="${i}"><span class="sr-mi">${img(modelImg(m.title, m.model))}</span>
+      <span class="sr-tx"><b>${esc(m.model)}</b><small>${esc(m.title)}</small></span>
+      <span class="sr-pr">${m.floor != null ? money(m.floor, "TON") : '<span style="color:var(--dim)">—</span>'}</span></button>`).join("")}</div>` : "";
+  const colsHtml = list.length ? `<div class="sr-h">Коллекции <span>${list.length}</span></div><div class="cols">${list.map(colTile).join("")}</div>` : "";
+  const nothing = !lot && !models.length && !list.length;
+  return `${lotHtml}${modelsHtml}${colsHtml}
+    ${pending && nothing ? '<div class="sr-wait"><span class="spin"></span></div>' : ""}
+    ${!pending && nothing ? emptyBox("🔍", "Ничего не нашлось", "Попробуй название коллекции, модель, номер подарка или ссылку t.me/nft/…") : ""}`;
+}
+function drawMarketBody(app) { const b = document.getElementById("mbody"); if (!b) return; b.innerHTML = marketBody(); bindMarketBody(app); }
+function bindMarketBody(app) {
+  const byId = id => MK.cols.find(c => String(c.id) === String(id));
+  app.querySelectorAll("#mbody .col, #mbody .rt").forEach(el => el.onclick = () => { haptic(); openCollection(byId(el.dataset.id)); render(); });
+  const sr = MK.sr;
+  app.querySelectorAll("#mbody [data-mi]").forEach(el => el.onclick = () => {
+    const m = sr.models[+el.dataset.mi], c = byId(m.gift_id) || MK.cols.find(x => x.title === m.title);
+    if (!c) return toast("Коллекция не найдена", "err");
+    haptic(); openCollection(c, { model: { id: null, name: m.model }, backdrop: null, pattern: null }); render();
+  });
+  const sl = document.getElementById("srLot");
+  if (sl) sl.onclick = () => {
+    const lot = sr.lot; haptic();
+    if (lot.ton == null && !lot.stars) return openNft(lot.slug);
+    const c = byId(lot.gift_id) || MK.cols.find(x => x.title === lot.title);
+    if (c) { openCollection(c); render(); }
+    itemSheet(lot);
+  };
 }
 function openCollection(c, f) {
   MK.col = c; MK.attrs = null; MK.f = f || { model: null, backdrop: null, pattern: null }; MK.items = []; MK.next = ""; MK.cmp = null; MK.v = "all";
+  MK.pmin = ""; MK.pmax = ""; MK.skipped = []; MK.err = ""; if (MK.sort === "deal") MK.sort = "price";
   window.scrollTo({ top: 0 });
 }
 function filterParams() {
   const p = new URLSearchParams({ gift_id: MK.col.id, title: MK.col.title });
-  for (const k of ["model", "backdrop", "pattern"]) if (MK.f[k]) { p.set(k, MK.f[k].id); p.set(k + "_name", MK.f[k].name); }
+  for (const k of ["model", "backdrop", "pattern"]) if (MK.f[k]) { if (MK.f[k].id != null) p.set(k, MK.f[k].id); p.set(k + "_name", MK.f[k].name); }
   return p;
 }
 async function loadListings(more = false) {
   const p = filterParams(); p.set("sort", MK.sort);
   if (MK.v !== "all") p.set("venues", MK.v);
+  const pn = v => parseFloat(String(v).replace(",", "."));
+  if (pn(MK.pmin) > 0) p.set("min_ton", pn(MK.pmin));
+  if (pn(MK.pmax) > 0) p.set("max_ton", pn(MK.pmax));
   if (more && MK.next) p.set("cursor", MK.next);
-  const d = await api("/api/market/listings?" + p);
-  MK.items = more ? MK.items.concat(d.items) : d.items; MK.next = d.next; MK.counts = d.counts;
+  let d;
+  try { d = await api("/api/market/listings?" + p); }
+  catch (e) { if (more && e.status === 410) { toast("Список обновился"); return loadListings(false); } throw e; }
+  MK.items = more ? MK.items.concat(d.items) : d.items; MK.next = d.next || ""; MK.counts = d.counts;
+  MK.skipped = d.skipped || []; MK.err = d.error || "";
 }
 async function loadCompare() { try { MK.cmp = await api("/api/market/compare?" + filterParams()); } catch { MK.cmp = null; } }
 async function renderCollection(app, fresh) {
   const c = MK.col;
   if (!MK.attrs || fresh) {
-    app.innerHTML = `<div class="wrap"><div class="back"><button class="round" id="bk"><i class="ti ti-chevron-left"></i></button><h1>${esc(c.title)}</h1></div>
+    app.innerHTML = `<div class="wrap enter"><div class="back"><button class="round" id="bk"><i class="ti ti-chevron-left"></i></button><h1>${esc(c.title)}</h1></div>
       <div class="sk" style="height:62px;margin-bottom:12px"></div><div class="sk" style="height:40px;margin-bottom:12px"></div>${skGrid(4)}</div>`;
-    document.getElementById("bk").onclick = () => { MK.col = null; render(); };
+    document.getElementById("bk").onclick = () => { MK.col = null; MK.enter = "enter-b"; render(); };
     [MK.attrs] = await Promise.all([api(`/api/market/attributes?gift_id=${c.id}&title=${encodeURIComponent(c.title)}`), loadListings(), loadCompare()]);
     // filters restored from an alert carry only ids: take full objects (colors, rarity) from attributes
     for (const [k, list] of [["model", "models"], ["backdrop", "backdrops"], ["pattern", "patterns"]])
-      if (MK.f[k]) MK.f[k] = MK.attrs[list].find(a => a.id === MK.f[k].id) || MK.f[k];
+      if (MK.f[k]) MK.f[k] = MK.attrs[list].find(a => MK.f[k].id != null ? a.id === MK.f[k].id : a.name === MK.f[k].name) || MK.f[k];
   }
   const f = MK.f, any = f.model || f.backdrop || f.pattern;
   const fb = (k, label, icon) => {
@@ -1036,36 +1313,60 @@ async function renderCollection(app, fresh) {
       : k === "model" && v ? `<span class="mi">${img(modelImg(c.title, v.name))}</span>` : `<i class="ti ${icon}" style="font-size:17px"></i>`;
     return `<button class="fbtn ${v ? "set" : ""}" data-f="${k}">${lead}<span>${v ? esc(v.name) : label}</span>${v ? `<i class="ti ti-x x" data-clear="${k}"></i>` : '<i class="ti ti-chevron-down" style="font-size:15px"></i>'}</button>`;
   };
-  const sorts = { price: "Сначала дешёвые", date: "Сначала новые", num: "По номеру" };
+  const sorts = { price: "Дешевле", date: "Новые", num: "Номер", deal: "Ниже флора" };
+  const venues = ["all", "telegram", "portals", "mrkt"].filter(v => !(MK.sort === "deal" && v === "portals"));
+  const dirty = any || MK.v !== "all" || MK.sort !== "price" || MK.pmin || MK.pmax;
+  const skippedNote = MK.skipped.length ? `${MK.skipped.map(v => VEN[v]?.name || v).join(", ")} ${MK.sort === "date" ? "не умеет сортировать по дате" : "сейчас недоступен"}, ${MK.skipped.length > 1 ? "их лотов" : "его лотов"} здесь нет` : "";
   app.innerHTML = `<div class="wrap">
     <div class="back"><button class="round press" id="bk"><i class="ti ti-chevron-left"></i></button><h1>${esc(c.title)}</h1>
       <button class="hb press" id="mkAlert" title="Алерт на ${any ? "этот фильтр" : "коллекцию"}"><i class="ti ti-bell-plus"></i>Алерт</button></div>
     ${cmpHtml(any)}
-    <div class="vchips" id="vch">${["all", "telegram", "portals", "mrkt"].map(v => `<button data-v="${v}" class="${MK.v === v ? "on" : ""}">${v === "all" ? "Все" : vdot(v) + VEN[v].name}</button>`).join("")}</div>
-    <div class="filters">${fb("model", "Модель", "ti-box")}${fb("backdrop", "Фон", "ti-palette")}${fb("pattern", "Узор", "ti-sparkles")}
-      <button class="fbtn" data-f="sort"><i class="ti ti-arrows-sort" style="font-size:17px"></i><span>${sorts[MK.sort]}</span></button></div>
+    <div class="srt" id="srt">${Object.entries(sorts).map(([k, v]) => `<button data-s="${k}" class="${MK.sort === k ? "on" : ""}">${k === "deal" ? '<i class="ti ti-discount-2"></i>' : ""}${v}</button>`).join("")}</div>
+    <div class="vchips" id="vch">${venues.map(v => `<button data-v="${v}" class="${MK.v === v ? "on" : ""}">${v === "all" ? "Все" : vdot(v) + VEN[v].name}</button>`).join("")}</div>
+    <div class="filters">${fb("model", "Модель", "ti-box")}${fb("backdrop", "Фон", "ti-palette")}${fb("pattern", "Узор", "ti-sparkles")}</div>
+    <div class="prange"><span class="pl">Цена, TON</span>
+      <label><input id="pmin" inputmode="decimal" placeholder="от" value="${esc(MK.pmin)}" autocomplete="off"></label><span class="pd"></span>
+      <label><input id="pmax" inputmode="decimal" placeholder="до" value="${esc(MK.pmax)}" autocomplete="off"></label>
+      ${dirty ? '<button class="reset press" id="reset"><i class="ti ti-rotate"></i>Сбросить</button>' : ""}</div>
+    ${MK.sort === "deal" ? '<div class="note">Лоты дешевле флора своей модели на Portals. Это выборка из самых дешёвых лотов, без подгрузки.</div>' : ""}
+    ${skippedNote ? `<div class="note">${skippedNote}</div>` : ""}
+    ${MK.err ? `<div class="note warn">${esc(MK.err)}</div>` : ""}
     ${MK.items.length ? `<div class="grid g3">${MK.items.map((it, i) => marketCard(it, i)).join("")}</div>` : emptyBox("🫙", "Лотов нет", "Под этот фильтр сейчас ничего не продаётся. Поставь алерт — я сообщу, когда появится.")}
     ${MK.next ? `<div style="height:10px"></div><button class="btn sec" id="more">Показать ещё</button>` : ""}
   </div>`;
   document.getElementById("bk").onclick = () => { haptic(); MK.col = null; render(); };
   const pickVenue = v => { haptic(); MK.v = v; refreshCollection(app, false); };
+  document.getElementById("srt").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.s === MK.sort) return; haptic();
+    MK.sort = b.dataset.s; if (MK.sort === "deal" && MK.v === "portals") MK.v = "all";
+    document.querySelectorAll("#srt button").forEach(x => x.classList.toggle("on", x === b)); refreshCollection(app, false); };
+  let pt = null;
+  for (const id of ["pmin", "pmax"]) {
+    const inp = document.getElementById(id);
+    inp.oninput = () => { inp.value = inp.value.replace(/[^\d.,]/g, ""); clearTimeout(pt); pt = setTimeout(() => {
+      const key = id === "pmin" ? "pmin" : "pmax"; if (MK[key] === inp.value) return; MK[key] = inp.value; refreshCollection(app, false, true); }, 600); };
+    inp.onkeydown = e => { if (e.key === "Enter") inp.blur(); };
+  }
+  document.getElementById("reset")?.addEventListener("click", () => { haptic(); MK.f = { model: null, backdrop: null, pattern: null }; MK.v = "all"; MK.sort = "price"; MK.pmin = ""; MK.pmax = ""; refreshCollection(app); });
   document.getElementById("vch").onclick = e => { const b = e.target.closest("button"); if (b) pickVenue(b.dataset.v); };
   app.querySelectorAll(".cmp [data-v]").forEach(b => b.onclick = () => pickVenue(MK.v === b.dataset.v ? "all" : b.dataset.v));
   app.querySelectorAll(".fbtn").forEach(b => b.onclick = e => {
     haptic();
     const clr = e.target.closest("[data-clear]");
     if (clr) { MK.f[clr.dataset.clear] = null; refreshCollection(app); return; }
-    if (b.dataset.f === "sort") return sortSheet(app, sorts);
     attrSheet(b.dataset.f, MK.attrs, MK.f[b.dataset.f], v => { MK.f[b.dataset.f] = v; refreshCollection(app); }, c.title);
   });
   document.getElementById("more")?.addEventListener("click", e => busy(e.currentTarget, async () => { await loadListings(true); renderCollection(app); }));
   app.querySelectorAll(".grid .card").forEach(el => el.onclick = () => { haptic(); itemSheet(MK.items[+el.dataset.i]); });
   document.getElementById("mkAlert").onclick = () => { haptic(); alertSheet({ col: c, f: { ...MK.f } }); };
 }
-async function refreshCollection(app, withCompare = true) {
-  app.querySelector(".grid")?.style.setProperty("opacity", ".4");
+async function refreshCollection(app, withCompare = true, keepFocus = false) {
+  app.querySelector(".grid")?.classList.add("dim");
+  const my = (MK.rq = (MK.rq || 0) + 1);
+  const fid = keepFocus ? document.activeElement?.id : null, pos = fid ? document.activeElement.selectionStart : null;
   try { await Promise.all([loadListings(), withCompare ? loadCompare() : null]); } catch (e) { toast(e.message, "err"); }
+  if (my !== MK.rq) return;
   renderCollection(app);
+  if (fid) { const n = document.getElementById(fid); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } }
 }
 function cmpHtml(any) {
   const c = MK.cmp; if (!c) return "";
@@ -1078,8 +1379,9 @@ function cmpHtml(any) {
       ${c.telegram?.count ? `<span style="margin-left:auto">${num(c.telegram.count)} лотов в Telegram</span>` : ""}</div>${MK.f.model ? arbHtml(c) : ""}`;
 }
 function marketCard(it, i) {
-  return `<div class="card" data-i="${i}" style="animation-delay:${Math.min(i, 10) * 35}ms">
+  return `<div class="card" data-i="${i}">
     <div class="art" style="${bgOf(bgFor(it))}">${img(it.image)}<span class="vd" title="${VEN[it.venue]?.name || ""}">${vdot(it.venue)}</span><span class="corner r">#${it.num}</span>
+      ${it.below != null ? `<span class="dl">−${num(Math.round(it.below))}%</span>` : ""}
       <span class="tag">${bestMoney(it)}</span></div>
     <div class="cap"><div class="t">${esc(it.model)}</div><div class="m">${esc(it.backdrop)}</div></div></div>`;
 }
@@ -1118,12 +1420,12 @@ function sortSheet(app, sorts) {
 }
 function openLink(u) { if (inTelegram && tg.openTelegramLink && u.startsWith("https://t.me/")) tg.openTelegramLink(u); else window.open(u); }
 function openNft(slug) { const u = `https://t.me/nft/${slug}`; if (inTelegram && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u); }
-function itemSheet(it) {
+function itemSheet(it, dir = 0) {
   const a = (k, v, r) => `<div class="attr"><small>${k}</small><b>${esc(v || "—")}</b>${rarHtml(r)}</div>`;
   const bgc = bgFor(it).bg;
   const kv = (k, v) => `<div><span>${k}</span><span>${v}</span></div>`;
   const idx = MK.items.indexOf(it);
-  openSheet(`<div class="reveal" style="--glow:${bgc?.[0] || "rgba(150,110,255,.6)"}">${cutImg(modelImg(MK.col?.title || it.title, it.model, 400), it.image, "rv")}
+  openSheet(`<div class="reveal ${dir ? (dir > 0 ? "sl-r" : "sl-l") : ""}" style="--glow:${bgc?.[0] || "rgba(150,110,255,.6)"}">${cutImg(modelImg(MK.col?.title || it.title, it.model, 400), it.image, "rv")}
       ${idx > 0 ? '<button class="nav-arr l" data-step="-1" aria-label="Предыдущий лот"><i class="ti ti-chevron-left"></i></button>' : ""}
       ${idx >= 0 && idx < MK.items.length - 1 ? '<button class="nav-arr r" data-step="1" aria-label="Следующий лот"><i class="ti ti-chevron-right"></i></button>' : ""}</div>
     <div class="rv-cap"><h2>${esc(it.model)}</h2>
@@ -1150,7 +1452,11 @@ function itemSheet(it) {
   const url = it.link || `https://t.me/nft/${it.slug}`;
   const direct = it.venue === "portals" && S.prefs?.portals_connected && String(it.id).startsWith("p:");
   if (direct) document.getElementById("buy").innerHTML = `<i class="ti ti-bolt"></i>Купить<span class="in">${money(it.ton, "TON")}</span>`;
-  sheet.querySelectorAll(".nav-arr").forEach(b => b.onclick = () => { haptic(); itemSheet(MK.items[idx + +b.dataset.step]); });
+  const step = d => { const n = MK.items[idx + d]; if (!n) return; haptic(); itemSheet(n, d); };
+  sheet.querySelectorAll(".nav-arr").forEach(b => b.onclick = () => step(+b.dataset.step));
+  const rv = sheet.querySelector(".reveal"); let sx = null;
+  rv.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+  rv.addEventListener("touchend", e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); });
   document.getElementById("buy").onclick = e => { haptic(); direct ? buyPortals(it, e.currentTarget) : openLink(url); };
   document.getElementById("copyL").onclick = async () => {
     haptic(); try { await navigator.clipboard.writeText(url); toast("Ссылка скопирована"); } catch { toast(url); } };
