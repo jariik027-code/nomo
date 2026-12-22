@@ -887,6 +887,8 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch { retu
 const tgLang = (tg?.initDataUnsafe?.user?.language_code || navigator.language || "ru").slice(0, 2).toLowerCase();
 const LANG = ["ru", "en"].includes(store.get("nomo_lang")) ? store.get("nomo_lang") : RU_CODES.includes(tgLang) ? "ru" : "en";
 const EN = {
+  "PRO бесплатно до": "PRO is free until",
+  "Сейчас всё это открыто бесплатно. Если купить раньше, оставшиеся дни не сгорят": "All of this is free for you right now. If you buy early, you keep the remaining days",
   "Алерт на перепродажу между площадками": "Alert for reselling between marketplaces",
   "Алерт на улучшения подарков": "Alert for gift upgrades",
   "Все лоты ниже флора": "All listings below floor",
@@ -1868,6 +1870,7 @@ function itemSheet(it, dir = 0) {
 async function portalsBlock(el, prefs, tog, numRow, savePrefs) {
   if (!el) return;
   let d; try { d = await api("/api/portals"); } catch (e) { el.innerHTML = `<div class="set-row"><div class="g"><div class="m">${esc(e.message)}</div></div></div>`; return; }
+  if (!el.isConnected) return; // the screen was redrawn while loading
   const hist = d.purchases.slice(0, 5).map(r => `<div class="set-row ph"><div class="ic2" style="background:${r.status === "success" ? "#2fd27a22;color:#2fd27a" : "#ff5c5c22;color:#ff5c5c"}">
       <i class="ti ${r.status === "success" ? "ti-check" : "ti-x"}"></i></div><div class="g"><div class="t">${esc(r.title)}</div>
       <div class="m">${r.status === "success" ? (r.auto ? L("автопокупка") : L("куплено вручную")) : esc(r.reason || L("не куплено"))} · ${ago(r.at)}</div></div><b>${num(r.price)} TON</b></div>`).join("");
@@ -2150,9 +2153,9 @@ async function renderSettings(app) {
   app.innerHTML = `<div class="wrap">
     <div class="prof"><div class="av"><div>${avatarHtml()}</div></div>
       <div><div class="nm">${esc(u.name || L("Продавец"))}</div>
-        <div class="sub" style="margin:4px 0 0">${u.pro ? `<span style="color:var(--brass);font-weight:600">${L("PRO до")} ${esc(u.pro_until)}</span>` : L("Бесплатный тариф")}</div></div></div>
+        <div class="sub" style="margin:4px 0 0">${u.pro ? `<span style="color:var(--brass);font-weight:600">${u.trial ? L("PRO бесплатно до") : L("PRO до")} ${esc(u.pro_until)}</span>` : L("Бесплатный тариф")}</div></div></div>
     <div class="tiles">${tile("ti-tag", c.listings, l.listings, L("объявлений"))}${tile("ti-speakerphone", c.channels, l.channels, L("каналов"))}${tile("ti-bell", c.watches, l.watches, L("алертов"))}</div>
-    ${u.pro ? "" : `<div class="pro-card"><h3>${STAR}Nomo PRO</h3>${proList()}${proBtn("buy")}</div>`}
+    ${u.pro && !u.trial ? "" : `<div class="pro-card"><h3>${STAR}Nomo PRO</h3>${u.trial ? `<p class="why">${L("Сейчас всё это открыто бесплатно. Если купить раньше, оставшиеся дни не сгорят")}</p>` : ""}${proList()}${proBtn("buy")}</div>`}
     <div class="stabs" id="stabs">${[["notif", L("Уведомления"), L("Лоты, тихие часы"), "ti-bell"], ["buy", "Portals", prefs.portals_connected ? L("Подключён, автопокупка") : L("Покупка в один тап"), "ti-bolt"],
         ["profit", L("Выгода"), L("Комиссии"), "ti-calculator"], ["chan", L("Каналы"), st.channels.length ? `${st.channels.length} ${L("подключено")}` : L("Посты с подарками"), "ti-speakerphone"], ["gen", L("Язык и валюта"), L("Русский или English"), "ti-language"]].map(([k, t, d, ic], i) =>
       `<button data-sec="${k}" class="${(S.sec || "notif") === k ? "on" : ""} ${i === 4 ? "wide" : ""}"><i class="ti ${ic} big"></i><span><b>${t}</b><small>${d}</small></span><span class="go"><i class="ti ti-chevron-right"></i></span></button>`).join("")}</div>
