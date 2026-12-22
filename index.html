@@ -836,11 +836,28 @@ html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
 .sheet { overflow-x: hidden; overscroll-behavior: contain; }
 .pick { overflow-x: hidden; overscroll-behavior: contain; }
 body.lock { overflow: hidden; }
-.wrap { overflow-x: clip; }
+.wrap { overflow-x: clip; padding-top: 10px; }
+/* PRO: locks and the PRO screen */
+.lk { font-size: 13px; color: var(--gold); margin-left: 5px; }
+.kind { grid-template-columns: repeat(6, 1fr); }
+.kind button { grid-column: span 2; position: relative; }
+.kind button:nth-child(n+4) { grid-column: span 3; }
+.kind button .ti.lk, .kind button.on .ti.lk { position: absolute; top: 8px; right: 10px; margin: 0; font-size: 14px; color: var(--gold); }
+.row.locked .ic, .row.locked .t, .row.locked .m { opacity: .5; }
+.kind-badge.lkb { color: var(--gold); }
+.kind-badge.lkb .lk { margin: 0; font-size: 11px; }
+.frow.lkrow { justify-content: space-between; font-weight: 600; font-size: 14px; }
+.frow.lkrow .lk { margin: 0 6px 0 0; }
+.more-pro { width: 100%; margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--s1); border: 1px solid rgba(255,214,10,.22); color: var(--text); font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: space-between; }
+.more-pro .lk { margin: 0 8px 0 0; font-size: 15px; vertical-align: -1px; }
+.pro-card.in-sheet { background: none; border: 0; padding: 6px 2px 0; margin: 0; }
+.pro-card.in-sheet h3 { font-size: 22px; }
+.pro-card.in-sheet ul { font-size: 15px; gap: 10px; margin: 12px 0 18px; color: var(--text); }
+.pro-card.in-sheet .btn { height: 50px; font-size: 16px; }
+.pro-card .why { width: 100%; margin: 6px 0 0; color: var(--muted); font-size: 14px; }
 </style>
 </head>
 <body>
-<div class="top" id="top"></div>
 <main id="app"></main>
 <div class="dock">
   <nav class="nav" id="nav">
@@ -870,6 +887,27 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch { retu
 const tgLang = (tg?.initDataUnsafe?.user?.language_code || navigator.language || "ru").slice(0, 2).toLowerCase();
 const LANG = ["ru", "en"].includes(store.get("nomo_lang")) ? store.get("nomo_lang") : RU_CODES.includes(tgLang) ? "ru" : "en";
 const EN = {
+  "Алерт на перепродажу между площадками": "Alert for reselling between marketplaces",
+  "Алерт на улучшения подарков": "Alert for gift upgrades",
+  "Все лоты ниже флора": "All listings below floor",
+  "Автопокупка на Portals": "Auto-buy on Portals",
+  "Безлимит алертов, объявлений и каналов": "Unlimited alerts, listings and channels",
+  "Назад": "Back",
+  "Перепродажа": "Resale",
+  "Сообщу, когда лот можно купить на одной площадке и продать дороже на другой, с учётом комиссий и перевода": "I’ll tell you when a listing can be bought on one marketplace and sold for more on another, with fees and transfer included",
+  "прибыль": "profit",
+  "не работает без PRO": "needs PRO to work",
+  "Это правило не работает без PRO": "This rule doesn’t work without PRO",
+  "Где покупать": "Where to buy",
+  "Чистая прибыль от": "Net profit from",
+  "И/или прибыль от": "And/or profit from",
+  "Расчёт по текущему флору: он может измениться, прибыль не гарантирована": "Based on the current floor: it can change, so the profit isn’t guaranteed",
+  "Ещё": "Another",
+  "выгодный лот": "good deal",
+  "выгодных лота": "good deals",
+  "выгодных лотов": "good deals",
+  "в PRO": "in PRO",
+  "на сумму": "worth",
   " и ": " and ",
   " из ": " of ",
   " лотов": " listings",
@@ -885,7 +923,6 @@ const EN = {
   "Portals подключён ·": "Portals connected ·",
   "Portals покупает только по точной цене лота — если цена изменилась, покупки не будет.": "Portals only buys at the exact listed price: if the price has changed, there is no purchase.",
   "Portals: покупка и автопокупка": "Portals: purchases and auto-buy",
-  "TON или Stars по умолчанию": "TON or Stars by default",
   "TON? Спишется с баланса Portals.": "TON? It will be charged to your Portals balance.",
   "Автопокупка": "Auto-buy",
   "Автопокупка в Portals": "Auto-buy on Portals",
@@ -902,8 +939,6 @@ const EN = {
   "Алерты": "Alerts",
   "Баланс:": "Balance:",
   "Без звука": "Silent",
-  "Безлимит алертов на лоты и флоры": "Unlimited alerts for listings and floors",
-  "Безлимит объявлений и каналов": "Unlimited listings and channels",
   "Бесплатный тариф": "Free plan",
   "Бесплатный тариф: аккаунт старше 7 дней, сделка на маркете за 14 дней, баланс от 10 TON": "Free plan: account older than 7 days, a market deal in the last 14 days, balance of at least 10 TON",
   "Больше всего на продаже": "Most listed",
@@ -914,7 +949,6 @@ const EN = {
   "В лоте и в коллекции — где купить и где продать": "In a listing and a collection: where to buy and where to sell",
   "В продаже": "For sale",
   "В это время уведомления придут беззвучно": "Notifications arrive without sound during these hours",
-  "Валюта": "Currency",
   "Валюта по умолчанию": "Default currency",
   "Включи там «Разрешить запись по API» — покупки заработают через 24 ч": "Turn on write access for the API there: purchases start working after 24 h",
   "Все": "All",
@@ -955,7 +989,7 @@ const EN = {
   "Коллекция": "Collection",
   "Коллекция не найдена": "Collection not found",
   "Коллекция, модель, номер или ссылка": "Name, number or link",
-  "Комиссии и переводы": "Fees and transfers",
+  "Комиссии": "Fees and transfers",
   "Комиссия MRKT": "MRKT fee",
   "Комиссия Portals": "Portals fee",
   "Комиссия Telegram": "Telegram fee",
@@ -968,7 +1002,7 @@ const EN = {
   "Лимит в сутки": "Daily limit",
   "Лотов нет": "No listings",
   "Лоты дешевле флора своей модели на Portals. Это выборка из самых дешёвых лотов, без подгрузки.": "Listings below the Portals floor of their model. This is a selection of the cheapest ones, it doesn’t load more.",
-  "Лоты, флоры, тихие часы": "Listings, quiet hours",
+  "Лоты, тихие часы": "Listings, quiet hours",
   "Лучший флор": "Best floor",
   "Любая": "Any",
   "Любой": "Any",
@@ -1026,7 +1060,6 @@ const EN = {
   "Подарки": "Gifts",
   "Подарок": "Gift",
   "Подарок выставлен": "Gift listed",
-  "Поддержка развития проекта": "Support the project",
   "Подключи канал": "Connect a channel",
   "Подключить": "Connect",
   "Подключить за": "Get it for",
@@ -1081,7 +1114,6 @@ const EN = {
   "Ссылка на подарок": "Gift link",
   "Ссылка скопирована": "Link copied",
   "Ставь алерт на коллекцию, модель, фон или узор — и не пропускай выгодные лоты": "Set an alert for a collection, model, backdrop or symbol and never miss a good listing",
-  "Сумма твоих объявлений": "Total of your listings",
   "Считать выгоду": "Calculate profit",
   "Сюда подтянутся улучшенные подарки из профиля Telegram. Скрытый подарок можно выставить по ссылке — кнопка справа от фильтров.": "Upgraded gifts from your Telegram profile show up here. You can list a hidden gift by link: use the button to the right of the filters.",
   "Тебя перебили": "You were undercut",
@@ -1231,30 +1263,39 @@ async function api(path, opts = {}) {
       body: opts.body ? JSON.stringify(opts.body) : undefined });
   } catch { throw new Error(L("Нет связи с сервером")); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) { const err = new Error(data.error || L("Что-то пошло не так")); err.status = res.status; throw err; }
+  if (!res.ok) { const err = new Error(data.error || L("Что-то пошло не так")); err.status = res.status; err.pro = res.status === 402 || data.pro === true; throw err; }
   return data;
+}
+const isPro = () => !!S.state?.user?.pro;
+// every failed request ends here: a plan limit opens the PRO screen, anything else is a toast
+const fail = e => e.pro ? proSheet(e.message) : toast(e.message, "err");
+const proList = () => `<ul>${[L("Алерт на перепродажу между площадками"), L("Алерт на улучшения подарков"), L("Все лоты ниже флора"), L("Автопокупка на Portals"), L("Безлимит алертов, объявлений и каналов")].map(x => `<li><i class="ti ti-check"></i>${x}</li>`).join("")}</ul>`;
+const proBtn = id => `<button class="btn" id="${id}">${L("Подключить за")} ${S.state.pro_price} ${STAR}</button>`;
+const buyPro = btn => busy(btn, async () => {
+  const { link } = await api("/api/pro", { method: "POST" });
+  if (inTelegram) tg.openInvoice(link, s => { if (s === "paid") { toast(L("PRO активирован")); setTimeout(async () => { closeSheet(); await loadState(); render(); }, 1200); } });
+  else window.open(link);
+});
+let proBack = null; // where "Back" leads: the form that was open before the PRO screen
+function proSheet(why = "") {
+  const back = sheet.classList.contains("open") ? proBack : null;
+  haptic();
+  openSheet(`<div class="pro-card in-sheet"><h3>${STAR}Nomo PRO</h3>${why ? `<p class="why">${esc(why)}</p>` : ""}${proList()}${proBtn("buyS")}</div>
+    ${back ? `<div style="height:8px"></div><button class="btn sec" id="proBack">${L("Назад")}</button>` : ""}`);
+  document.getElementById("buyS").onclick = e => buyPro(e.currentTarget);
+  document.getElementById("proBack")?.addEventListener("click", () => { haptic(); back(); });
 }
 async function busy(btn, fn) {
   const html = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
-  try { await fn(); } catch (e) { toast(e.message, "err"); } finally { btn.disabled = false; btn.innerHTML = html; }
+  try { await fn(); } catch (e) { fail(e); } finally { btn.disabled = false; btn.innerHTML = html; }
 }
 const img = src => `<img class="load" src="${esc(src)}" alt="" loading="lazy" onload="this.classList.remove('load')" onerror="this.remove()">`;
 const bgOf = g => g?.bg?.[0] ? `background: radial-gradient(circle at 50% 42%, ${g.bg[0]}, ${g.bg[1] || g.bg[0]})` : "background: var(--s2)";
 const avatarHtml = () => { const u = tg?.initDataUnsafe?.user; return u?.photo_url ? `<img src="${esc(u.photo_url)}">` : esc((S.state?.user?.name || u?.first_name || "N")[0]); };
 
 // ---------- top pills ----------
+// the name is already in Telegram's own header, so there is no bar of ours: only the avatar in the menu
 function renderTop() {
-  const st = S.state, pro = st?.user?.pro;
-  const act = (S.listings || []).filter(l => l.status === "active" && l.currency === "TON");
-  const total = act.reduce((a, l) => a + (l.price || 0), 0);
-  document.getElementById("top").innerHTML = `
-    <div class="brand"><span class="lg"><i class="ti ti-gift"></i></span>Nomo</div>
-    <div class="sp"></div>
-    <div class="pill press" id="alPill" title="${L("Алерты")}"><span class="badge"><i class="ti ti-bell-filled"></i></span>${st?.counts?.watches ?? 0}</div>
-    ${act.length ? `<div class="pill val" title="${L("Сумма твоих объявлений")}">${TON}${num(total)}</div>` : ""}
-    <div class="pill press ${pro ? "pro" : ""}" id="planPill"><span class="badge"><i class="ti ${pro ? "ti-crown" : "ti-diamond-filled"}"></i></span>${pro ? "PRO" : "Free"}${pro ? "" : '<span class="plus"><i class="ti ti-plus"></i></span>'}</div>`;
-  document.getElementById("planPill").onclick = () => { haptic(); go("settings"); };
-  document.getElementById("alPill").onclick = () => { haptic(); go("alerts"); };
   document.getElementById("meIn").innerHTML = avatarHtml();
 }
 
@@ -1264,7 +1305,7 @@ function openSheet(html) {
   sheet.innerHTML = '<div class="grab"></div>' + html; sheet.scrollTop = 0;
   sheet.classList.add("open"); veil.classList.add("open"); document.body.classList.add("lock"); try { tg.BackButton.show(); } catch {}
 }
-function closeSheet() { sheet.classList.remove("open"); veil.classList.remove("open"); document.body.classList.remove("lock"); try { tg.BackButton.hide(); } catch {} }
+function closeSheet() { proBack = null; sheet.classList.remove("open"); veil.classList.remove("open"); document.body.classList.remove("lock"); try { tg.BackButton.hide(); } catch {} }
 veil.onclick = closeSheet;
 try { tg.BackButton.onClick(closeSheet); } catch {}
 let drag = null;
@@ -1421,9 +1462,10 @@ async function renderListings(app, fresh) {
   }
   const act = S.listings.filter(l => l.status === "active"), sold = S.listings.filter(l => l.status === "sold");
   const list = S.lf === "active" ? act : sold, lim = S.state.limits.listings;
+  const total = act.reduce((x, l) => x + (l.currency === "TON" ? l.price || 0 : 0), 0);
   app.innerHTML = `<div class="wrap">
     <div class="h1">${L("Продажи")}</div>
-    <div class="sub">${L("Активных")} ${act.length}${lim ? ` ${L("из")} ${lim}` : ""}, ${L("продано")} ${sold.length}</div>
+    <div class="sub">${L("Активных")} ${act.length}${lim ? ` ${L("из")} ${lim}` : ""}, ${L("продано")} ${sold.length}${total ? ` · ${L("на сумму")} ${num(total)} TON` : ""}</div>
     <div class="seg" id="lf" style="margin-top:14px">
       <button data-f="active" class="${S.lf === "active" ? "on" : ""}">${L("В продаже")}</button>
       <button data-f="sold" class="${S.lf === "sold" ? "on" : ""}">${L("Продано")}</button>
@@ -1606,7 +1648,7 @@ function bindMarketBody(app) {
 }
 function openCollection(c, f) {
   MK.col = c; MK.attrs = null; MK.f = f || { model: null, backdrop: null, pattern: null }; MK.items = []; MK.next = ""; MK.cmp = null; MK.v = "all";
-  MK.pmin = ""; MK.pmax = ""; MK.skipped = []; MK.err = ""; if (MK.sort === "deal") MK.sort = "price";
+  MK.pmin = ""; MK.pmax = ""; MK.skipped = []; MK.err = ""; MK.locked = 0; if (MK.sort === "deal") MK.sort = "price";
   window.scrollTo({ top: 0 });
 }
 function filterParams() {
@@ -1625,7 +1667,7 @@ async function loadListings(more = false) {
   try { d = await api("/api/market/listings?" + p); }
   catch (e) { if (more && e.status === 410) { toast(L("Список обновился")); return loadListings(false); } throw e; }
   MK.items = more ? MK.items.concat(d.items) : d.items; MK.next = d.next || ""; MK.counts = d.counts;
-  MK.skipped = d.skipped || []; MK.err = d.error || "";
+  MK.skipped = d.skipped || []; MK.err = d.error || ""; MK.locked = d.locked || 0;
 }
 async function loadCompare() { try { MK.cmp = await api("/api/market/compare?" + filterParams()); } catch { MK.cmp = null; } }
 async function renderCollection(app, fresh) {
@@ -1666,6 +1708,7 @@ async function renderCollection(app, fresh) {
     ${MK.err ? `<div class="note warn">${esc(MK.err)}</div>` : ""}
     ${MK.items.length ? `<div class="grid g3">${MK.items.map((it, i) => marketCard(it, i)).join("")}</div>` : emptyBox("🫙", L("Лотов нет"), L("Под этот фильтр сейчас ничего не продаётся. Поставь алерт — я сообщу, когда появится."))}
     ${MK.next ? `<div style="height:10px"></div><button class="btn sec" id="more">${L("Показать ещё")}</button>` : ""}
+    ${MK.locked ? `<button class="more-pro press" id="morePro"><span>${LOCK}${L("Ещё")} ${MK.locked} ${plural(MK.locked, L("выгодный лот"), L("выгодных лота"), L("выгодных лотов"))} ${L("в PRO")}</span><i class="ti ti-chevron-right"></i></button>` : ""}
   </div>`;
   document.getElementById("bk").onclick = () => { haptic(); MK.col = null; render(); };
   const pickVenue = v => { haptic(); MK.v = v; refreshCollection(app, false); };
@@ -1688,6 +1731,7 @@ async function renderCollection(app, fresh) {
     if (clr) { MK.f[clr.dataset.clear] = null; refreshCollection(app); return; }
     attrSheet(b.dataset.f, MK.attrs, MK.f[b.dataset.f], v => { MK.f[b.dataset.f] = v; refreshCollection(app); }, c.title);
   });
+  document.getElementById("morePro")?.addEventListener("click", () => proSheet());
   document.getElementById("more")?.addEventListener("click", e => busy(e.currentTarget, async () => { await loadListings(true); renderCollection(app); }));
   app.querySelectorAll(".grid .card").forEach(el => el.onclick = () => { haptic(); itemSheet(MK.items[+el.dataset.i]); });
   document.getElementById("mkAlert").onclick = () => { haptic(); alertSheet({ col: c, f: { ...MK.f } }); };
@@ -1696,7 +1740,7 @@ async function refreshCollection(app, withCompare = true, keepFocus = false) {
   app.querySelector(".grid")?.classList.add("dim");
   const my = (MK.rq = (MK.rq || 0) + 1);
   const fid = keepFocus ? document.activeElement?.id : null, pos = fid ? document.activeElement.selectionStart : null;
-  try { await Promise.all([loadListings(), withCompare ? loadCompare() : null]); } catch (e) { toast(e.message, "err"); }
+  try { await Promise.all([loadListings(), withCompare ? loadCompare() : null]); } catch (e) { fail(e); }
   if (my !== MK.rq) return;
   renderCollection(app);
   if (fid) { const n = document.getElementById(fid); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } }
@@ -1848,12 +1892,12 @@ async function portalsBlock(el, prefs, tog, numRow, savePrefs) {
       <div class="g"><div class="t">${L("Portals подключён ·")} ${esc(d.masked)}</div>
       <div class="m">${d.error ? `<span style="color:#ff6b6b">${esc(d.error)}</span>` : `${L("Баланс:")} <b style="color:var(--text)">${num(d.balance)} TON</b>`}</div></div>
       <button class="q-btn sec" id="pdis">${L("Отключить")}</button></div>
-    ${tog("autobuy", "ti-robot", "#2fd27a", L("Автопокупка"), L("Покупает лоты Portals по правилам с включённой автопокупкой"))}
+    ${tog("autobuy", "ti-robot", "#2fd27a", L("Автопокупка") + (isPro() ? "" : LOCK), L("Покупает лоты Portals по правилам с включённой автопокупкой"))}
     ${numRow("autobuy_day_ton", "#ffc84a", "ti-wallet", L("Лимит в сутки"), L("Не тратить больше за 24 часа"), "TON")}
     ${numRow("autobuy_day_count", "#2f9bff", "ti-stack-2", L("Покупок в сутки"), L("Не больше стольких лотов"), L("шт"))}
     <div class="set-row"><div class="g"><div class="m">${L("За 24 часа: потрачено")} <b style="color:var(--text)">${num(d.spent_today)} TON</b>, ${L("покупок")} ${d.count_today}. ${L("Portals покупает только по точной цене лота — если цена изменилась, покупки не будет.")}</div></div></div>
     ${hist}`;
-  el.querySelectorAll("[data-pref]").forEach(sw => sw.onclick = async () => { haptic(); const on = !sw.classList.contains("on"); sw.classList.toggle("on", on);
+  el.querySelectorAll("[data-pref]").forEach(sw => sw.onclick = async () => { haptic(); const on = !sw.classList.contains("on"); if (on && !isPro()) return proSheet(); sw.classList.toggle("on", on);
     if (!await savePrefs({ [sw.dataset.pref]: on })) sw.classList.toggle("on", !on); else toast(on ? L("Автопокупка включена") : L("Автопокупка выключена")); });
   el.querySelectorAll("[data-num]").forEach(inp => inp.onchange = async () => { if (await savePrefs({ [inp.dataset.num]: inp.value })) toast(L("Сохранено")); });
   document.getElementById("pdis").onclick = e => { const b = e.currentTarget; ask(L("Отключить ключ Portals? Автопокупка выключится."), () => busy(b, async () => {
@@ -1923,17 +1967,20 @@ const KINDS = {
   listing: { icon: "ti-bolt", name: L("Новый лот"), desc: L("Сообщу сразу, как выставят лот по твоей цене или дешевле") },
   floor: { icon: "ti-target-arrow", name: L("Флор до цены"), desc: L("Сообщу, когда флор опустится до цели") },
   change: { icon: "ti-activity", name: L("Движение"), desc: L("Сообщу, если флор изменится на N% вверх или вниз") },
-  upgrade: { icon: "ti-arrow-big-up-lines", name: L("Улучшение"), desc: L("Сообщу, когда кто-то улучшит подарок под фильтр — с номером и владельцем") },
+  upgrade: { icon: "ti-arrow-big-up-lines", name: L("Улучшение"), desc: L("Сообщу, когда кто-то улучшит подарок под фильтр — с номером и владельцем"), pro: true },
+  resale: { icon: "ti-arrows-exchange", name: L("Перепродажа"), desc: L("Сообщу, когда лот можно купить на одной площадке и продать дороже на другой, с учётом комиссий и перевода"), pro: true },
 };
+const LOCK = `<i class="ti ti-lock lk"></i>`;
 const curSign = c => c === "STARS" ? "Stars" : "TON";
 function alertCond(a) {
   if (a.kind === "listing") return [a.price ? `${L("до")} ${num(a.price)} ${curSign(a.currency)}` : "", a.pct ? `−${a.pct}${L("% от флора")}` : ""].filter(Boolean).join(L(" и "));
   if (a.kind === "floor") return `${L("флор ≤")} ${num(a.price)} ${curSign(a.currency)}`;
   if (a.kind === "upgrade") return L("каждое новое");
+  if (a.kind === "resale") return `${L("прибыль")} ` + [a.price ? `${L("от")} ${num(a.price)} TON` : "", a.pct ? `${L("от")} ${num(a.pct)}%` : ""].filter(Boolean).join(L(" и "));
   return `${L("флор ±")}${a.pct}%`;
 }
 const ago = ts => { const d = Date.now() / 1000 - ts; return d < 60 ? L("только что") : d < 3600 ? `${Math.floor(d / 60)} ${L("мин назад")}` : d < 86400 ? `${Math.floor(d / 3600)} ${L("ч назад")}` : `${Math.floor(d / 86400)} ${L("дн назад")}`; };
-const FEED_ICON = { drop: "ti-sparkles", undercut: "ti-alert-triangle", floor: "ti-target-arrow", change: "ti-activity", listing: "ti-bolt", upgrade: "ti-arrow-big-up-lines", autobuy: "ti-robot" };
+const FEED_ICON = { drop: "ti-sparkles", undercut: "ti-alert-triangle", floor: "ti-target-arrow", change: "ti-activity", listing: "ti-bolt", upgrade: "ti-arrow-big-up-lines", autobuy: "ti-robot", resale: "ti-arrows-exchange" };
 
 async function renderAlerts(app) {
   app.innerHTML = `<div class="wrap"><div class="h1">${L("Алерты")}</div><div class="sk" style="height:48px;margin:14px 0"></div><div class="sk" style="height:260px"></div></div>`;
@@ -1946,13 +1993,14 @@ async function renderAlerts(app) {
       <button data-t="feed" class="${AL.tab === "feed" ? "on" : ""}">${L("Лента")}${feed.length ? ` <span style="color:var(--dim)">${feed.length}</span>` : ""}</button></div>
     ${!S.state.market ? marketOff() : AL.tab === "rules" ? `<button class="btn" id="newAlert" style="margin-bottom:14px"><i class="ti ti-plus"></i>${L("Новый алерт")}</button>` : ""}
     ${!S.state.market && !rules.length && !feed.length ? "" : AL.tab === "rules" ? (rules.length ? `<div class="rows">${rules.map((a, i) => `
-        <div class="row" data-id="${a.id}" style="animation-delay:${i * 35}ms">
+        <div class="row ${a.locked ? "locked" : ""}" data-id="${a.id}" style="animation-delay:${i * 35}ms">
           <div class="ic" style="background:var(--s2)">${img(a.image)}</div>
           <div class="g"><div class="t">${esc(a.title)}</div>
             <div class="m">${[a.model, a.backdrop, a.pattern].filter(Boolean).map(esc).join(", ") || L("Вся коллекция")}</div>
             <span class="kind-badge"><i class="ti ${KINDS[a.kind].icon}" style="font-size:11px"></i> ${KINDS[a.kind].name}: ${esc(alertCond(a))}</span>
             ${a.kind === "upgrade" ? "" : `<span class="kind-badge" style="margin-left:4px">${(a.currency === "STARS" ? ["telegram"] : a.venues || []).map(v => vdot(v)).join(" ")}</span>`}
-            ${a.autobuy ? `<span class="kind-badge ab"><i class="ti ti-robot" style="font-size:11px"></i> ${L("автопокупка")}</span>` : ""}</div>
+            ${a.autobuy ? `<span class="kind-badge ab"><i class="ti ti-robot" style="font-size:11px"></i> ${L("автопокупка")}</span>` : ""}
+            ${a.locked ? `<span class="kind-badge lkb">${LOCK} ${L("не работает без PRO")}</span>` : ""}</div>
           <div class="switch ${a.active ? "on" : ""}" data-sw="${a.id}"></div>
         </div>`).join("")}</div>`
       : emptyBox("🔔", L("Ни одного правила"), L("Ставь алерт на коллекцию, модель, фон или узор — и не пропускай выгодные лоты")))
@@ -1966,9 +2014,10 @@ async function renderAlerts(app) {
   document.getElementById("newAlert")?.addEventListener("click", () => { haptic(); alertSheet({}); });
   app.querySelectorAll("[data-sw]").forEach(sw => sw.onclick = async e => {
     e.stopPropagation(); haptic();
-    const on = !sw.classList.contains("on"); sw.classList.toggle("on", on);
+    const on = !sw.classList.contains("on");
+    if (on && rules.find(a => a.id === +sw.dataset.sw)?.locked) return proSheet(L("Это правило не работает без PRO")); sw.classList.toggle("on", on);
     try { await api(`/api/alerts/${sw.dataset.sw}`, { method: "PATCH", body: { active: on } }); toast(on ? L("Алерт включён") : L("Алерт на паузе")); }
-    catch (er) { sw.classList.toggle("on", !on); toast(er.message, "err"); }
+    catch (er) { sw.classList.toggle("on", !on); fail(er); }
   });
   app.querySelectorAll(".row[data-id]").forEach(el => el.onclick = () => { haptic(); ruleSheet(rules.find(a => a.id === +el.dataset.id), app); });
   app.querySelectorAll(".row[data-slug]").forEach(el => el.onclick = () => {
@@ -1977,21 +2026,24 @@ async function renderAlerts(app) {
 function ruleSheet(a, app) {
   const r = (k, v) => `<div class="frow" style="cursor:default"><small>${k}</small><b>${v}</b></div>`;
   openSheet(`<div class="sheet-t">${esc(a.title)}</div>
-    ${r(L("Тип"), KINDS[a.kind].name)}${r(L("Условие"), esc(alertCond(a)))}${r(L("Площадки"), (a.currency === "STARS" ? ["telegram"] : a.venues || []).map(v => VEN[v]?.name).join(", "))}
+    ${a.locked ? `<button class="frow lkrow" id="unlock"><span>${LOCK} ${L("Это правило не работает без PRO")}</span><i class="ti ti-chevron-right"></i></button>` : ""}
+    ${r(L("Тип"), KINDS[a.kind].name)}${r(L("Условие"), esc(alertCond(a)))}${r(a.kind === "resale" ? L("Где покупать") : L("Площадки"), (a.currency === "STARS" ? ["telegram"] : a.venues || []).map(v => VEN[v]?.name).join(", "))}
     ${r(L("Модель"), esc(a.model || L("Любая")))}${r(L("Фон"), esc(a.backdrop || L("Любой")))}${r(L("Узор"), esc(a.pattern || L("Любой")))}
     ${r(L("Лучший флор"), `<span style="display:inline-flex;gap:6px;align-items:center">${money(a.floor, a.currency)}</span>`)}${r(L("Сработал"), a.fired + L(" раз"))}
     ${a.kind === "listing" && S.prefs?.portals_connected ? `<div class="ab-row ${a.autobuy ? "on" : ""}" id="rabuy"><div class="ic2"><i class="ti ti-robot"></i></div>
-      <div class="g"><div class="t">${L("Автопокупка в Portals")}</div><div class="m">${a.price && a.currency === "TON" ? `${L("Купит лот Portals до")} ${num(a.price)} TON` : L("Нужна максимальная цена в TON")}</div></div>
+      <div class="g"><div class="t">${L("Автопокупка в Portals")}${isPro() ? "" : LOCK}</div><div class="m">${a.price && a.currency === "TON" ? `${L("Купит лот Portals до")} ${num(a.price)} TON` : L("Нужна максимальная цена в TON")}</div></div>
       <div class="switch ${a.autobuy ? "on" : ""}"></div></div>` : ""}
     <div style="height:8px"></div>
     <div class="btns"><button class="btn sec" id="open"><i class="ti ti-building-store"></i>${L("Открыть в маркете")}</button>
       <button class="btn danger" id="del"><i class="ti ti-trash"></i>${L("Удалить правило")}</button></div>`);
+  document.getElementById("unlock")?.addEventListener("click", () => { proBack = () => ruleSheet(a, app); proSheet(); });
   document.getElementById("rabuy")?.addEventListener("click", async e => {
     haptic(); const row = e.currentTarget, on = !a.autobuy;
+    if (on && !isPro()) { proBack = () => ruleSheet(a, app); return proSheet(); }
     try { const r2 = await api(`/api/alerts/${a.id}`, { method: "PATCH", body: { autobuy: on } }); a.autobuy = r2.autobuy;
       row.classList.toggle("on", a.autobuy); row.querySelector(".switch").classList.toggle("on", a.autobuy);
       toast(a.autobuy ? L("Автопокупка включена для правила") : L("Автопокупка выключена")); await loadState(); renderAlerts(app);
-    } catch (er) { toast(er.message, "err"); }
+    } catch (er) { fail(er); }
   });
   document.getElementById("open").onclick = () => {
     haptic(); closeSheet();
@@ -2007,27 +2059,29 @@ function alertSheet(pre) {
   const st = { kind: "listing", col: pre.col || null, f: { model: null, backdrop: null, pattern: null, ...(pre.f || {}) },
                attrs: pre.col && MK.col?.id === pre.col.id ? MK.attrs : null, cur: S.state.user.currency === "STARS" ? "STARS" : "TON", price: "", pct: null, venues: ["telegram", "portals", "mrkt"], autobuy: false };
   const draw = () => {
-    const k = KINDS[st.kind];
+    const k = KINDS[st.kind], rs = st.kind === "resale";
+    proBack = draw;
     const pcts = st.kind === "change" ? [3, 5, 10, 20, 30] : [5, 10, 15, 20, 30];
     if (st.kind === "change" && !st.pct) st.pct = 5;
     openSheet(`<div class="sheet-t">${L("Новый алерт")}</div>
-      <div class="kind" id="kinds">${Object.entries(KINDS).map(([key, v]) => `<button data-k="${key}" class="${st.kind === key ? "on" : ""}"><i class="ti ${v.icon}"></i>${v.name}</button>`).join("")}</div>
+      <div class="kind" id="kinds">${Object.entries(KINDS).map(([key, v]) => `<button data-k="${key}" class="${st.kind === key ? "on" : ""}"><i class="ti ${v.icon}"></i>${v.name}${v.pro && !isPro() ? LOCK : ""}</button>`).join("")}</div>
       <div class="hint" style="margin:-4px 0 14px"><i class="ti ti-info-circle"></i>${k.desc}</div>
       <div class="lbl">${L("Что отслеживать")}</div>
       <button class="frow" data-pick="col"><small>${L("Коллекция")}</small><b>${st.col ? esc(st.col.title) : `<span style="color:var(--dim)">${L("Выбрать…")}</span>`}</b><i class="ti ti-chevron-right"></i></button>
       ${["model", "backdrop", "pattern"].map(f => `<button class="frow" data-pick="${f}" ${st.col ? "" : 'style="opacity:.45"'}><small>${{ model: L("Модель"), backdrop: L("Фон"), pattern: L("Узор") }[f]}</small>
         <b>${st.f[f] ? esc(st.f[f].name) : `<span style="color:var(--dim)">${L("Любой")}</span>`}</b><i class="ti ti-chevron-right"></i></button>`).join("")}
-      ${st.kind === "upgrade" ? "" : `<div class="lbl">${L("Где следить")}</div>`}
+      ${st.kind === "upgrade" ? "" : `<div class="lbl">${rs ? L("Где покупать") : L("Где следить")}</div>`}
       <div class="vchips" id="aven" ${st.kind === "upgrade" ? 'style="display:none"' : ""}>${Object.keys(VEN).map(v => `<button data-v="${v}" class="${st.venues.includes(v) ? "on" : ""}">${vdot(v)}${VEN[v].name}</button>`).join("")}</div>
-      ${st.cur === "STARS" && st.kind !== "change" ? `<div class="hint" style="margin-top:-4px"><i class="ti ti-info-circle"></i>${L("Цена в звёздах есть только в Telegram — Portals и MRKT торгуют в TON")}</div>` : ""}
+      ${st.cur === "STARS" && st.kind !== "change" && !rs ? `<div class="hint" style="margin-top:-4px"><i class="ti ti-info-circle"></i>${L("Цена в звёздах есть только в Telegram — Portals и MRKT торгуют в TON")}</div>` : ""}
       <div style="height:6px"></div>
-      ${st.kind !== "change" && st.kind !== "upgrade" ? `<div class="lbl">${st.kind === "listing" ? L("Цена лота до") : L("Целевой флор")}</div>
-        <div class="price-box"><input id="aprice" type="number" inputmode="decimal" placeholder="${st.kind === "listing" ? L("любая") : "0"}" value="${esc(st.price)}">
-        <div class="cur" id="cur"><button data-c="TON" class="${st.cur === "TON" ? "on" : ""}">${TON}TON</button><button data-c="STARS" class="${st.cur === "STARS" ? "on" : ""}">${STAR}Stars</button></div></div>` : ""}
-      ${st.kind !== "floor" && st.kind !== "upgrade" ? `<div class="lbl">${st.kind === "listing" ? L("И/или дешевле флора на") : L("Изменение флора на")}</div>
+      ${st.kind !== "change" && st.kind !== "upgrade" ? `<div class="lbl">${rs ? L("Чистая прибыль от") : st.kind === "listing" ? L("Цена лота до") : L("Целевой флор")}</div>
+        <div class="price-box"><input id="aprice" type="number" inputmode="decimal" placeholder="${st.kind === "listing" || rs ? L("любая") : "0"}" value="${esc(st.price)}">
+        ${rs ? `<div class="cur"><button class="on">${TON}TON</button></div></div>` : `<div class="cur" id="cur"><button data-c="TON" class="${st.cur === "TON" ? "on" : ""}">${TON}TON</button><button data-c="STARS" class="${st.cur === "STARS" ? "on" : ""}">${STAR}Stars</button></div></div>`}` : ""}
+      ${st.kind !== "floor" && st.kind !== "upgrade" ? `<div class="lbl">${rs ? L("И/или прибыль от") : st.kind === "listing" ? L("И/или дешевле флора на") : L("Изменение флора на")}</div>
         <div class="seg" id="pcts">${pcts.map(p => `<button data-p="${p}" class="${st.pct === p ? "on" : ""}">${p}%</button>`).join("")}</div>` : ""}
+      ${rs ? `<div class="hint"><i class="ti ti-info-circle"></i>${L("Расчёт по текущему флору: он может измениться, прибыль не гарантирована")}</div>` : ""}
       ${st.kind === "listing" && S.prefs?.portals_connected ? `<div class="ab-row ${st.autobuy ? "on" : ""}" id="abuy">
-        <div class="ic2"><i class="ti ti-robot"></i></div><div class="g"><div class="t">${L("Автопокупка в Portals")}</div>
+        <div class="ic2"><i class="ti ti-robot"></i></div><div class="g"><div class="t">${L("Автопокупка в Portals")}${isPro() ? "" : LOCK}</div>
         <div class="m">${L("Сразу купит новый лот Portals не дороже цены выше. Лимиты — в настройках")}</div></div>
         <div class="switch ${st.autobuy ? "on" : ""}"></div></div>` : ""}
       <div style="height:4px"></div>
@@ -2039,20 +2093,23 @@ function alertSheet(pre) {
       const v = b.dataset.v, on = st.venues.includes(v);
       if (on && st.venues.length === 1) return toast(L("Нужна хотя бы одна площадка"), "err");
       st.venues = on ? st.venues.filter(x => x !== v) : [...st.venues, v]; b.classList.toggle("on", !on); };
-    document.getElementById("abuy")?.addEventListener("click", () => { haptic(); keep(); st.autobuy = !st.autobuy;
+    document.getElementById("abuy")?.addEventListener("click", () => { haptic(); keep(); if (!isPro()) return proSheet(); st.autobuy = !st.autobuy;
       if (st.autobuy && st.cur !== "TON") st.cur = "TON";
       if (st.autobuy && !st.venues.includes("portals")) st.venues = [...st.venues, "portals"];
       draw(); if (st.autobuy && !st.price) toast(L("Укажи максимальную цену лота в TON")); });
-    document.getElementById("kinds").onclick = e => { const b = e.target.closest("button"); if (!b) return; haptic(); keep(); st.kind = b.dataset.k; st.pct = null; draw(); };
+    document.getElementById("kinds").onclick = e => { const b = e.target.closest("button"); if (!b) return; haptic(); keep();
+      if (KINDS[b.dataset.k].pro && !isPro()) return proSheet();
+      if (st.kind === "resale" || b.dataset.k === "resale") st.price = ""; // a profit is not a price
+      st.kind = b.dataset.k; st.pct = st.kind === "resale" ? 10 : null; draw(); };
     const pe = document.getElementById("pcts");
     if (pe) pe.onclick = e => { const b = e.target.closest("button"); if (!b) return; haptic();
-      st.pct = st.pct === +b.dataset.p && st.kind === "listing" ? null : +b.dataset.p;
+      st.pct = st.pct === +b.dataset.p && (st.kind === "listing" || st.kind === "resale") ? null : +b.dataset.p;
       pe.querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.dataset.p === st.pct)); };
     sheet.querySelectorAll("[data-pick]").forEach(b => b.onclick = async () => {
       haptic(); keep(); const what = b.dataset.pick;
       if (what === "col") return colPicker(c => { st.col = c; st.attrs = null; st.f = { model: null, backdrop: null, pattern: null }; draw(); });
       if (!st.col) return toast(L("Сначала выбери коллекцию"), "err");
-      if (!st.attrs) { try { st.attrs = await api(`/api/market/attributes?gift_id=${st.col.id}&title=${encodeURIComponent(st.col.title)}`); } catch (e) { return toast(e.message, "err"); } }
+      if (!st.attrs) { try { st.attrs = await api(`/api/market/attributes?gift_id=${st.col.id}&title=${encodeURIComponent(st.col.title)}`); } catch (e) { return fail(e); } }
       attrSheet(what, st.attrs, st.f[what], v => { st.f[what] = v; draw(); }, st.col.title);
     });
     document.getElementById("saveA").onclick = e => busy(e.currentTarget, async () => {
@@ -2060,7 +2117,7 @@ function alertSheet(pre) {
       if (!st.col) throw new Error(L("Выбери коллекцию"));
       await api("/api/alerts", { method: "POST", body: { kind: st.kind, gift_id: st.col.id, title: st.col.title,
         model_id: st.f.model?.id, model: st.f.model?.name, backdrop_id: st.f.backdrop?.id, backdrop: st.f.backdrop?.name,
-        pattern_id: st.f.pattern?.id, pattern: st.f.pattern?.name, currency: st.cur, venues: st.venues, autobuy: st.kind === "listing" && st.autobuy,
+        pattern_id: st.f.pattern?.id, pattern: st.f.pattern?.name, currency: st.kind === "resale" ? "TON" : st.cur, venues: st.venues, autobuy: st.kind === "listing" && st.autobuy,
         price: st.kind === "change" || st.kind === "upgrade" ? null : st.price || null, pct: st.kind === "floor" || st.kind === "upgrade" ? null : st.pct } });
       closeSheet(); toast(L("Алерт создан — уведомления придут в чат")); await loadState(); AL.tab = "rules";
       S.tab = "alerts"; setNav(); render();
@@ -2069,7 +2126,7 @@ function alertSheet(pre) {
   draw();
 }
 async function colPicker(onPick) {
-  if (!MK.cols) { try { MK.cols = await api("/api/market/collections"); } catch (e) { return toast(e.message, "err"); } }
+  if (!MK.cols) { try { MK.cols = await api("/api/market/collections"); } catch (e) { return fail(e); } }
   openSheet(`<div class="sheet-t">${L("Коллекция")}</div><div class="search" style="margin-bottom:8px"><i class="ti ti-search"></i><input id="cpq" placeholder="${L("Найти коллекцию")}" autocomplete="off"></div><div class="pick" id="cpl"></div>`);
   const draw = q => {
     document.getElementById("cpl").innerHTML = MK.cols.filter(c => !q || c.title.toLowerCase().includes(q)).map(c =>
@@ -2095,11 +2152,9 @@ async function renderSettings(app) {
       <div><div class="nm">${esc(u.name || L("Продавец"))}</div>
         <div class="sub" style="margin:4px 0 0">${u.pro ? `<span style="color:var(--brass);font-weight:600">${L("PRO до")} ${esc(u.pro_until)}</span>` : L("Бесплатный тариф")}</div></div></div>
     <div class="tiles">${tile("ti-tag", c.listings, l.listings, L("объявлений"))}${tile("ti-speakerphone", c.channels, l.channels, L("каналов"))}${tile("ti-bell", c.watches, l.watches, L("алертов"))}</div>
-    ${u.pro ? "" : `<div class="pro-card"><h3>${STAR}Nomo PRO</h3>
-      <ul><li><i class="ti ti-check"></i>${L("Безлимит объявлений и каналов")}</li><li><i class="ti ti-check"></i>${L("Безлимит алертов на лоты и флоры")}</li><li><i class="ti ti-check"></i>${L("Поддержка развития проекта")}</li></ul>
-      <button class="btn" id="buy">${L("Подключить за")} ${st.pro_price} ${STAR}</button></div>`}
-    <div class="stabs" id="stabs">${[["notif", L("Уведомления"), L("Лоты, флоры, тихие часы"), "ti-bell"], ["buy", "Portals", prefs.portals_connected ? L("Подключён, автопокупка") : L("Покупка в один тап"), "ti-bolt"],
-        ["profit", L("Выгода"), L("Комиссии и переводы"), "ti-calculator"], ["chan", L("Каналы"), st.channels.length ? `${st.channels.length} ${L("подключено")}` : L("Посты с подарками"), "ti-speakerphone"], ["gen", L("Язык и валюта"), L("Русский или English"), "ti-language"]].map(([k, t, d, ic], i) =>
+    ${u.pro ? "" : `<div class="pro-card"><h3>${STAR}Nomo PRO</h3>${proList()}${proBtn("buy")}</div>`}
+    <div class="stabs" id="stabs">${[["notif", L("Уведомления"), L("Лоты, тихие часы"), "ti-bell"], ["buy", "Portals", prefs.portals_connected ? L("Подключён, автопокупка") : L("Покупка в один тап"), "ti-bolt"],
+        ["profit", L("Выгода"), L("Комиссии"), "ti-calculator"], ["chan", L("Каналы"), st.channels.length ? `${st.channels.length} ${L("подключено")}` : L("Посты с подарками"), "ti-speakerphone"], ["gen", L("Язык и валюта"), L("Русский или English"), "ti-language"]].map(([k, t, d, ic], i) =>
       `<button data-sec="${k}" class="${(S.sec || "notif") === k ? "on" : ""} ${i === 4 ? "wide" : ""}"><i class="ti ${ic} big"></i><span><b>${t}</b><small>${d}</small></span><span class="go"><i class="ti ti-chevron-right"></i></span></button>`).join("")}</div>
     <section class="sgrp" data-g="notif">
     <div class="sec-t">${L("О чём сообщать в чат")}</div>
@@ -2150,7 +2205,7 @@ async function renderSettings(app) {
     app.querySelectorAll("#stabs button").forEach(b => b.classList.toggle("on", b.dataset.sec === k)); };
   showSec(S.sec || "notif");
   document.getElementById("stabs").onclick = e => { const b = e.target.closest("button"); if (b) { haptic(); showSec(b.dataset.sec); } };
-  const savePrefs = async b => { try { await api("/api/prefs", { method: "POST", body: b }); S.prefs = await api("/api/prefs"); return true; } catch (e) { toast(e.message, "err"); return false; } };
+  const savePrefs = async b => { try { await api("/api/prefs", { method: "POST", body: b }); S.prefs = await api("/api/prefs"); return true; } catch (e) { fail(e); return false; } };
   app.querySelectorAll("[data-pref]").forEach(sw => sw.onclick = async () => { haptic(); const on = !sw.classList.contains("on"); sw.classList.toggle("on", on);
     if (!await savePrefs({ [sw.dataset.pref]: on })) sw.classList.toggle("on", !on); });
   portalsBlock(document.getElementById("ptl"), prefs, tog, numRow, savePrefs);
@@ -2160,15 +2215,11 @@ async function renderSettings(app) {
     savePrefs({ quiet_from: document.getElementById("qf").value, quiet_to: document.getElementById("qt").value, tz_offset: tz }); });
   document.getElementById("deflang").onclick = async e => { const b = e.target.closest("button"); if (!b || b.dataset.l === LANG) return; haptic();
     try { await api("/api/settings", { method: "POST", body: { lang: b.dataset.l } }); store.set("nomo_tab", "settings:gen"); if (!syncLang(b.dataset.l)) toast(L("Что-то пошло не так"), "err"); }
-    catch (er) { toast(er.message, "err"); } };
+    catch (er) { fail(er); } };
   const dc = document.getElementById("defcur");
   dc.onclick = async e => { const b = e.target.closest("button"); if (!b) return; haptic(); dc.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-    try { await api("/api/settings", { method: "POST", body: { currency: b.dataset.c } }); await loadState(); } catch (er) { toast(er.message, "err"); } };
-  document.getElementById("buy")?.addEventListener("click", e => busy(e.currentTarget, async () => {
-    const { link } = await api("/api/pro", { method: "POST" });
-    if (inTelegram) tg.openInvoice(link, s => { if (s === "paid") { toast(L("PRO активирован")); setTimeout(() => renderSettings(app), 1200); } });
-    else window.open(link);
-  }));
+    try { await api("/api/settings", { method: "POST", body: { currency: b.dataset.c } }); await loadState(); } catch (er) { fail(er); } };
+  document.getElementById("buy")?.addEventListener("click", e => buyPro(e.currentTarget));
 }
 
 // ---------- start ----------
