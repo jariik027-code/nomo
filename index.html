@@ -855,6 +855,21 @@ body.lock { overflow: hidden; }
 .pro-card.in-sheet ul { font-size: 15px; gap: 10px; margin: 12px 0 18px; color: var(--text); }
 .pro-card.in-sheet .btn { height: 50px; font-size: 16px; }
 .pro-card .why { width: 100%; margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+/* live list */
+.live { display: flex; align-items: center; gap: 7px; margin: 0 2px 10px; font-size: 12px; color: var(--muted); min-height: 16px; }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; animation: livep 2.4s ease-in-out infinite; }
+.live.off i { background: #8e8e93; animation: none; }
+@keyframes livep { 50% { opacity: .35; } }
+.grid.g3 { overflow-anchor: none; }
+.card.gone { opacity: 0; transform: scale(.86); pointer-events: none; transition: opacity .24s, transform .24s; }
+.card.born { animation: born .34s ease both; }
+@keyframes born { from { opacity: 0; transform: scale(.9); } }
+.card.ping .tag { animation: ping .9s ease; }
+@keyframes ping { 30% { background: #fff; color: #000; } }
+.soldn { display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--red); font-weight: 600; font-size: 14px; margin: 14px 0 12px; }
+.toast { background: #2c2c2e; border-color: rgba(255,255,255,.08); }
+.btn:disabled { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .live i, .card.born, .card.ping .tag { animation: none; } }
 </style>
 </head>
 <body>
@@ -887,6 +902,13 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch { retu
 const tgLang = (tg?.initDataUnsafe?.user?.language_code || navigator.language || "ru").slice(0, 2).toLowerCase();
 const LANG = ["ru", "en"].includes(store.get("nomo_lang")) ? store.get("nomo_lang") : RU_CODES.includes(tgLang) ? "ru" : "en";
 const EN = {
+  "обновлено только что": "updated just now",
+  "обновлено меньше минуты назад": "updated less than a minute ago",
+  "обновлено": "updated",
+  "Уже продан или снят с продажи": "Already sold or no longer for sale",
+  "Продан": "Sold",
+  "Цена изменилась, проверь её и нажми ещё раз": "The price has changed, check it and tap again",
+  "В блокчейне, в Telegram не купить": "On the blockchain, can’t be bought in Telegram",
   "PRO бесплатно до": "PRO is free until",
   "Сейчас всё это открыто бесплатно. Если купить раньше, оставшиеся дни не сгорят": "All of this is free for you right now. If you buy early, you keep the remaining days",
   "Алерт на перепродажу между площадками": "Alert for reselling between marketplaces",
@@ -1260,7 +1282,7 @@ const API_BASE = (document.querySelector('meta[name="nomo-api"]')?.content || ""
 async function api(path, opts = {}) {
   let res;
   try {
-    res = await fetch(API_BASE + path, { ...opts,
+    res = await fetch(API_BASE + path, { cache: "no-store", ...opts,
       headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "1", ...(inTelegram ? { Authorization: "tma " + tg.initData } : {}) },
       body: opts.body ? JSON.stringify(opts.body) : undefined });
   } catch { throw new Error(L("Нет связи с сервером")); }
@@ -1616,7 +1638,7 @@ function marketBody() {
   const lotHtml = lot ? `<div class="sr-h">${L("Подарок")}</div>
     <button class="sr-lot press" id="srLot"><span class="sr-im" style="${bgOf(lot)}">${img(lot.image)}</span>
       <span class="sr-tx"><b>${esc(lot.title)} #${lot.num}</b><small>${esc(lot.model || "")}${lot.backdrop ? " · " + esc(lot.backdrop) : ""}</small>
-        <small>${lot.ton != null ? `${vdot(lot.venue)}${VEN[lot.venue]?.name || "Telegram"}` : `${L("Не продаётся")}${lot.owner ? L(", владелец ") + esc(lot.owner) : ""}`}</small></span>
+        <small>${lot.ton != null ? `${vdot(lot.venue)}${VEN[lot.venue]?.name || "Telegram"}` : lot.onchain ? L("В блокчейне, в Telegram не купить") : `${L("Не продаётся")}${lot.owner ? L(", владелец ") + esc(lot.owner) : ""}`}</small></span>
       <span class="sr-pr">${lot.ton != null ? money(lot.ton, "TON") : '<i class="ti ti-external-link"></i>'}</span></button>` : "";
   const models = (sr?.models || []).slice(0, 12);
   const modelsHtml = models.length ? `<div class="sr-h">${L("Модели")} <span>${models.length}</span></div>
@@ -1658,16 +1680,23 @@ function filterParams() {
   for (const k of ["model", "backdrop", "pattern"]) if (MK.f[k]) { if (MK.f[k].id != null) p.set(k, MK.f[k].id); p.set(k + "_name", MK.f[k].name); }
   return p;
 }
-async function loadListings(more = false) {
+function listParams() {
   const p = filterParams(); p.set("sort", MK.sort);
   if (MK.v !== "all") p.set("venues", MK.v);
   const pn = v => parseFloat(String(v).replace(",", "."));
   if (pn(MK.pmin) > 0) p.set("min_ton", pn(MK.pmin));
   if (pn(MK.pmax) > 0) p.set("max_ton", pn(MK.pmax));
+  return p;
+}
+async function loadListings(more = false) {
+  const p = listParams(), my = (MK.lq = (MK.lq || 0) + 1);
   if (more && MK.next) p.set("cursor", MK.next);
   let d;
   try { d = await api("/api/market/listings?" + p); }
   catch (e) { if (more && e.status === 410) { toast(L("Список обновился")); return loadListings(false); } throw e; }
+  if (my !== MK.lq) return;
+  if (more) { const have = new Set(MK.items.map(x => String(x.id))); d.items = d.items.filter(x => !have.has(String(x.id))); }
+  else { MK.at = Date.now(); MK.liveOk = true; }
   MK.items = more ? MK.items.concat(d.items) : d.items; MK.next = d.next || ""; MK.counts = d.counts;
   MK.skipped = d.skipped || []; MK.err = d.error || ""; MK.locked = d.locked || 0;
 }
@@ -1697,7 +1726,7 @@ async function renderCollection(app, fresh) {
   app.innerHTML = `<div class="wrap">
     <div class="back"><button class="round press" id="bk"><i class="ti ti-chevron-left"></i></button><h1>${esc(c.title)}</h1>
       <button class="hb press" id="mkAlert" title="${L("Алерт на")} ${any ? L("этот фильтр") : L("коллекцию")}"><i class="ti ti-bell-plus"></i>${L("Алерт")}</button></div>
-    ${cmpHtml(any)}
+    <div id="cmpb">${cmpHtml(any)}</div>
     <div class="srt" id="srt">${Object.entries(sorts).map(([k, v]) => `<button data-s="${k}" class="${MK.sort === k ? "on" : ""}">${k === "deal" ? '<i class="ti ti-discount-2"></i>' : ""}${v}</button>`).join("")}</div>
     <div class="vchips" id="vch">${venues.map(v => `<button data-v="${v}" class="${MK.v === v ? "on" : ""}">${v === "all" ? L("Все") : vdot(v) + VEN[v].name}</button>`).join("")}</div>
     <div class="filters">${fb("model", L("Модель"), "ti-box")}${fb("backdrop", L("Фон"), "ti-palette")}${fb("pattern", L("Узор"), "ti-sparkles")}</div>
@@ -1705,12 +1734,12 @@ async function renderCollection(app, fresh) {
       <label><input id="pmin" inputmode="decimal" placeholder="${L("от")}" value="${esc(MK.pmin)}" autocomplete="off"></label><span class="pd"></span>
       <label><input id="pmax" inputmode="decimal" placeholder="${L("до")}" value="${esc(MK.pmax)}" autocomplete="off"></label>
       ${dirty ? `<button class="reset press" id="reset"><i class="ti ti-rotate"></i>${L("Сбросить")}</button>` : ""}</div>
+    <div class="live" id="live"><i></i><span></span></div>
     ${MK.sort === "deal" ? `<div class="note">${L("Лоты дешевле флора своей модели на Portals. Это выборка из самых дешёвых лотов, без подгрузки.")}</div>` : ""}
     ${skippedNote ? `<div class="note">${skippedNote}</div>` : ""}
     ${MK.err ? `<div class="note warn">${esc(MK.err)}</div>` : ""}
     ${MK.items.length ? `<div class="grid g3">${MK.items.map((it, i) => marketCard(it, i)).join("")}</div>` : emptyBox("🫙", L("Лотов нет"), L("Под этот фильтр сейчас ничего не продаётся. Поставь алерт — я сообщу, когда появится."))}
-    ${MK.next ? `<div style="height:10px"></div><button class="btn sec" id="more">${L("Показать ещё")}</button>` : ""}
-    ${MK.locked ? `<button class="more-pro press" id="morePro"><span>${LOCK}${L("Ещё")} ${MK.locked} ${plural(MK.locked, L("выгодный лот"), L("выгодных лота"), L("выгодных лотов"))} ${L("в PRO")}</span><i class="ti ti-chevron-right"></i></button>` : ""}
+    <div id="tail">${tailHtml()}</div>
   </div>`;
   document.getElementById("bk").onclick = () => { haptic(); MK.col = null; render(); };
   const pickVenue = v => { haptic(); MK.v = v; refreshCollection(app, false); };
@@ -1726,17 +1755,24 @@ async function renderCollection(app, fresh) {
   }
   document.getElementById("reset")?.addEventListener("click", () => { haptic(); MK.f = { model: null, backdrop: null, pattern: null }; MK.v = "all"; MK.sort = "price"; MK.pmin = ""; MK.pmax = ""; refreshCollection(app); });
   document.getElementById("vch").onclick = e => { const b = e.target.closest("button"); if (b) pickVenue(b.dataset.v); };
-  app.querySelectorAll(".cmp [data-v]").forEach(b => b.onclick = () => pickVenue(MK.v === b.dataset.v ? "all" : b.dataset.v));
+  document.getElementById("cmpb").onclick = e => { const b = e.target.closest(".cmp [data-v]"); if (b) pickVenue(MK.v === b.dataset.v ? "all" : b.dataset.v); };
   app.querySelectorAll(".fbtn").forEach(b => b.onclick = e => {
     haptic();
     const clr = e.target.closest("[data-clear]");
     if (clr) { MK.f[clr.dataset.clear] = null; refreshCollection(app); return; }
     attrSheet(b.dataset.f, MK.attrs, MK.f[b.dataset.f], v => { MK.f[b.dataset.f] = v; refreshCollection(app); }, c.title);
   });
+  bindTail(app);
+  const grid = app.querySelector(".grid.g3");
+  if (grid) grid.onclick = e => { const el = e.target.closest(".card"), it = el && !el.classList.contains("gone") && MK.items.find(x => String(x.id) === el.dataset.id); if (it) { haptic(); itemSheet(it); } };
+  liveSoon();
+  document.getElementById("mkAlert").onclick = () => { haptic(); alertSheet({ col: c, f: { ...MK.f } }); };
+}
+const tailHtml = () => `${MK.next ? `<div style="height:10px"></div><button class="btn sec" id="more">${L("Показать ещё")}</button>` : ""}
+    ${MK.locked ? `<button class="more-pro press" id="morePro"><span>${LOCK}${L("Ещё")} ${MK.locked} ${plural(MK.locked, L("выгодный лот"), L("выгодных лота"), L("выгодных лотов"))} ${L("в PRO")}</span><i class="ti ti-chevron-right"></i></button>` : ""}`;
+function bindTail(app) {
   document.getElementById("morePro")?.addEventListener("click", () => proSheet());
   document.getElementById("more")?.addEventListener("click", e => busy(e.currentTarget, async () => { await loadListings(true); renderCollection(app); }));
-  app.querySelectorAll(".grid .card").forEach(el => el.onclick = () => { haptic(); itemSheet(MK.items[+el.dataset.i]); });
-  document.getElementById("mkAlert").onclick = () => { haptic(); alertSheet({ col: c, f: { ...MK.f } }); };
 }
 async function refreshCollection(app, withCompare = true, keepFocus = false) {
   app.querySelector(".grid")?.classList.add("dim");
@@ -1747,6 +1783,127 @@ async function refreshCollection(app, withCompare = true, keepFocus = false) {
   renderCollection(app);
   if (fid) { const n = document.getElementById(fid); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } }
 }
+
+// ---------- live list ----------
+// While a collection is open, the top of its list is compared with the market every LIVE_MS: sold lots leave, new ones appear.
+const LIVE_MS = 16000;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let liveT = null, liveBusy = false, lastScroll = 0;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const liveOn = () => S.tab === "market" && !!MK.col && !document.hidden && !!document.getElementById("live");
+addEventListener("scroll", () => { lastScroll = Date.now(); }, { passive: true });
+function liveText() {
+  const el = document.getElementById("live"); if (!el || !MK.at) return;
+  const s = (Date.now() - MK.at) / 1000;
+  el.classList.toggle("off", MK.liveOk === false || s > 60);
+  el.lastElementChild.textContent = s < 30 ? L("обновлено только что") : s < 60 ? L("обновлено меньше минуты назад") : `${L("обновлено")} ${Math.floor(s / 60)} ${L("мин назад")}`;
+}
+setInterval(liveText, 5000);
+function liveSoon(ms) {
+  liveText(); clearTimeout(liveT);
+  liveT = setTimeout(liveTick, ms ?? Math.max(400, LIVE_MS - (Date.now() - (MK.at || 0))));
+}
+const liveBack = () => { if (liveOn()) liveSoon(Date.now() - (MK.at || 0) > 5000 ? 100 : undefined); };
+document.addEventListener("visibilitychange", liveBack);
+try { tg.onEvent("activated", liveBack); } catch {}
+async function liveTick() {
+  if (!liveOn()) return; // renderCollection or liveBack starts it again
+  if (liveBusy) return liveSoon(1000);
+  liveBusy = true;
+  const items = MK.items, lq = MK.lq, n = Math.min(Math.max(items.length, 24), 72), p = listParams();
+  p.set("live", "1"); p.set("limit", n);
+  const same = () => liveOn() && MK.items === items && MK.lq === lq && String(listParams()) === want;
+  const want = String(listParams());
+  try {
+    const d = await api("/api/market/listings?" + p);
+    // moving the page under a finger is worse than a second of delay
+    for (let i = 0; i < 25 && same() && Date.now() - lastScroll < 350; i++) await wait(200);
+    if (same()) {
+      if (d.error || !Array.isArray(d.items)) MK.liveOk = false;
+      else { MK.at = Date.now(); MK.liveOk = true; await liveMerge(d, n); }
+    }
+  } catch { if (same()) MK.liveOk = false; }
+  finally { liveBusy = false; }
+  if (liveOn()) liveSoon(LIVE_MS);
+}
+function setPrice(it, ton, stars) {
+  if (it.ton === ton && (it.stars ?? null) === (stars ?? null)) return false;
+  if (it.ton !== ton) it.price_raw = null;
+  it.ton = ton; it.stars = stars ?? null;
+  if (it.model_floor && ton != null) it.below = Math.round((1 - ton / it.model_floor) * 1000) / 10;
+  return true;
+}
+const cardOf = id => [...document.querySelectorAll(".grid.g3 .card")].find(e => e.dataset.id === String(id));
+function drawPrice(it) {
+  const el = cardOf(it.id); if (!el) return;
+  el.querySelector(".tag").innerHTML = bestMoney(it);
+  const dl = el.querySelector(".dl"); if (dl && it.below != null) dl.textContent = `−${num(Math.round(it.below))}%`;
+  el.classList.remove("ping"); void el.offsetWidth; el.classList.add("ping");
+}
+async function liveMerge(d, n) {
+  const old = MK.items, top = old.slice(0, n), rest = old.slice(n);
+  const quiet = new Set([...(d.failed || []), ...(d.skipped || [])]); // these venues said nothing about their lots
+  const byId = new Map(old.map(x => [String(x.id), x])), fresh = new Set(d.items.map(x => String(x.id)));
+  let priced = 0;
+  const list = d.items.map(x => { const was = byId.get(String(x.id)); if (!was) return x;
+    if (setPrice(was, x.ton, x.stars)) { priced++; drawPrice(was); }
+    if (x.price_raw) was.price_raw = x.price_raw;
+    was.link = x.link || was.link; return was; });
+  // lots of a silent venue stay next to the neighbour they had
+  top.forEach((x, i) => { if (fresh.has(String(x.id)) || !quiet.has(x.venue)) return;
+    let at = 0; for (let k = i - 1; k >= 0; k--) { const j = list.indexOf(top[k]); if (j >= 0) { at = j + 1; break; } } list.splice(at, 0, x); });
+  // a full page that got new lots pushes its last ones down: they are not sold, keep them if more lots follow
+  const added = list.filter(x => !byId.has(String(x.id))).length;
+  if (rest.length && d.items.length >= n) {
+    const pushed = []; for (let k = top.length - 1; k >= 0 && pushed.length < added && !list.includes(top[k]); k--) pushed.unshift(top[k]);
+    list.push(...pushed);
+  }
+  const have = new Set(list), next = list.concat(rest.filter(x => !have.has(x)));
+  if (!rest.length && !quiet.size) MK.next = d.next || "";
+  MK.locked = d.locked ?? MK.locked;
+  await setItems(next);
+  if (priced || added || next.length !== old.length) { // floors above the list follow it
+    const at = MK.items; await loadCompare();
+    const b = document.getElementById("cmpb"); if (b && MK.items === at) b.innerHTML = cmpHtml(MK.f.model || MK.f.backdrop || MK.f.pattern);
+  }
+}
+// Shows another set of lots without redrawing the page: sold cards fade, the others slide to their places, the scroll stays.
+async function setItems(next) {
+  const app = document.getElementById("app"), grid = app.querySelector(".grid.g3"), old = MK.items;
+  MK.items = next;
+  if (MK.open && old.includes(MK.open.it) && !next.includes(MK.open.it)) MK.open.check();
+  if (!grid || !next.length) { if (old.length || next.length) { const f = document.activeElement?.id; if (f !== "pmin" && f !== "pmax") renderCollection(app); } return; }
+  const ids = new Set(next.map(x => String(x.id))), cards = new Map([...grid.children].map(e => [e.dataset.id, e]));
+  const gone = [...cards].filter(([id]) => !ids.has(id)).map(([, e]) => e);
+  const seen = e => { const b = e.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; };
+  if (gone.some(seen) && !calm.matches) { gone.forEach(e => e.classList.add("gone")); await wait(260); if (MK.items !== next || !grid.isConnected) return; }
+  const above = grid.getBoundingClientRect().top < 0;
+  const before = new Map([...cards].filter(([id, e]) => ids.has(id) && seen(e)).map(([id, e]) => [id, e.getBoundingClientRect()]));
+  const anchor = above ? [...before.keys()][0] : null;
+  gone.forEach(e => e.remove());
+  let prev = null;
+  next.forEach((it, i) => {
+    let e = cards.get(String(it.id));
+    if (!e) { const t = document.createElement("div"); t.innerHTML = marketCard(it, i); e = t.firstElementChild; if (!calm.matches) e.classList.add("born"); }
+    const want = prev ? prev.nextElementSibling : grid.firstElementChild;
+    if (e !== want) grid.insertBefore(e, want);
+    prev = e;
+  });
+  const t = document.getElementById("tail"); if (t && t.innerHTML !== tailHtml() && !t.querySelector(":disabled")) { t.innerHTML = tailHtml(); bindTail(app); }
+  if (anchor) { const dy = cards.get(anchor).getBoundingClientRect().top - before.get(anchor).top; if (dy) scrollBy({ top: dy, behavior: "instant" }); }
+  if (!calm.matches) for (const [id, a] of before) {
+    const e = cards.get(id), b = e.getBoundingClientRect(), x = a.left - b.left, y = a.top - b.top;
+    if (x || y) e.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: "none" }], { duration: 280, easing: "cubic-bezier(.2,.9,.25,1)" });
+  }
+}
+// Is the lot still for sale. alive: null = could not find out, which must never stop a purchase.
+async function lotState(it, ms = 8000) {
+  const q = new URLSearchParams({ venue: it.venue || "telegram", id: it.id ?? "", slug: it.slug || "", gift_id: MK.col?.id ?? it.gift_id ?? "", title: it.title || MK.col?.title || "" });
+  for (const k of ["model", "backdrop", "pattern"]) if (it[k]) q.set(k + "_name", it[k]);
+  return Promise.race([api("/api/market/lot?" + q).catch(() => ({ alive: null })), wait(ms).then(() => ({ alive: null }))]);
+}
+const dropLot = it => { if (MK.items.includes(it)) setItems(MK.items.filter(x => x !== it)); };
+
 function cmpHtml(any) {
   const c = MK.cmp; if (!c) return "";
   const vals = Object.entries(c).filter(([, x]) => x.ton != null);
@@ -1758,7 +1915,7 @@ function cmpHtml(any) {
       ${c.telegram?.count ? `<span style="margin-left:auto">${num(c.telegram.count)} ${L("лотов в Telegram")}</span>` : ""}</div>${MK.f.model ? arbHtml(c) : ""}`;
 }
 function marketCard(it, i) {
-  return `<div class="card" data-i="${i}">
+  return `<div class="card" data-id="${esc(it.id)}">
     <div class="art" style="${bgOf(bgFor(it))}">${img(it.image)}<span class="vd" title="${VEN[it.venue]?.name || ""}">${vdot(it.venue)}</span><span class="corner r">#${it.num}</span>
       ${it.below != null ? `<span class="dl">−${num(Math.round(it.below))}%</span>` : ""}
       <span class="tag">${bestMoney(it)}</span></div>
@@ -1811,12 +1968,13 @@ function itemSheet(it, dir = 0) {
       <a href="https://t.me/nft/${esc(it.slug)}" target="_blank">${esc(it.title)} #${it.num}<i class="ti ti-external-link" style="font-size:13px"></i></a>
       <div>${rarHtml(it.model_rarity)}</div></div>
     <div class="kv">
-      ${kv(L("Цена"), bestMoney(it))}
-      ${it.ton != null && it.stars ? kv(L("В звёздах"), money(it.stars, "STARS")) : ""}
+      <div><span>${L("Цена")}</span><span id="lotP">${bestMoney(it)}</span></div>
+      ${it.ton != null && it.stars ? `<div><span>${L("В звёздах")}</span><span id="lotS">${money(it.stars, "STARS")}</span></div>` : ""}
       ${kv(L("Фон"), `${bgc ? `<span class="sw" style="width:14px;height:14px;background:radial-gradient(${bgc[0]},${bgc[1] || bgc[0]})"></span>` : ""}${esc(it.backdrop || "—")} ${rarHtml(it.backdrop_rarity)}`)}
       ${kv(L("Узор"), `${esc(it.pattern || "—")} ${rarHtml(it.pattern_rarity)}`)}
       ${kv(L("Площадка"), `${vdot(it.venue)}${VEN[it.venue]?.name || "Telegram"}`)}
     </div>
+    <div id="lotSt"></div>
     <div class="btns two"><button class="btn sec" id="copyL"><i class="ti ti-copy"></i>${L("Скопировать")}</button>
       <button class="btn" id="buy">${L("Купить")}<span class="in">${bestMoney(it)}</span></button></div>
     <div id="where"><div class="sk" style="height:120px;margin-top:14px"></div></div>
@@ -1830,13 +1988,47 @@ function itemSheet(it, dir = 0) {
     <button class="btn sec" id="same" style="margin-top:8px"><i class="ti ti-adjustments"></i>${L("Свой алерт на такие же")}</button>`);
   const url = it.link || `https://t.me/nft/${it.slug}`;
   const direct = it.venue === "portals" && S.prefs?.portals_connected && String(it.id).startsWith("p:");
-  if (direct) document.getElementById("buy").innerHTML = `<i class="ti ti-bolt"></i>${L("Купить")}<span class="in">${money(it.ton, "TON")}</span>`;
-  const step = d => { const n = MK.items[idx + d]; if (!n) return; haptic(); itemSheet(n, d); };
+  const buy = document.getElementById("buy"), here = () => buy.isConnected; // false once another sheet is open
+  const label = () => { buy.innerHTML = direct ? `<i class="ti ti-bolt"></i>${L("Купить")}<span class="in">${money(it.ton, "TON")}</span>` : `${L("Купить")}<span class="in">${bestMoney(it)}</span>`; };
+  label();
+  let okAt = 0, sold = false;
+  // applies the answer to the sheet; true = nothing new, go on
+  const apply = r => {
+    if (r.alive === false) {
+      sold = true;
+      if (here()) { buy.disabled = true; buy.textContent = L("Продан"); document.getElementById("lotSt").innerHTML = `<div class="soldn"><i class="ti ti-circle-x"></i>${L("Уже продан или снят с продажи")}</div>`; }
+      dropLot(it); return false;
+    }
+    if (r.alive) {
+      okAt = Date.now();
+      if ((r.ton != null || r.stars != null) && setPrice(it, r.ton ?? null, r.stars)) {
+        drawPrice(it);
+        if (here()) { label(); document.getElementById("lotP").innerHTML = bestMoney(it); const s = document.getElementById("lotS"); if (s && it.stars) s.innerHTML = money(it.stars, "STARS"); }
+        return false;
+      }
+    }
+    return true;
+  };
+  const check = async ms => sold ? false : apply(await lotState(it, ms));
+  MK.open = { it, check: () => { if (here() && sheet.classList.contains("open")) check(); } };
+  check();
+  const step = d => { const at = MK.items.indexOf(it), n = MK.items[at >= 0 ? at + d : d > 0 ? idx : idx - 1]; if (!n) return; haptic(); itemSheet(n, d); };
   sheet.querySelectorAll(".nav-arr").forEach(b => b.onclick = () => step(+b.dataset.step));
   const rv = sheet.querySelector(".reveal"); let sx = null;
   rv.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
   rv.addEventListener("touchend", e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); });
-  document.getElementById("buy").onclick = e => { haptic(); direct ? buyPortals(it, e.currentTarget) : openLink(url); };
+  buy.onclick = async () => {
+    haptic();
+    if (Date.now() - okAt > 5000) {
+      const html = buy.innerHTML; buy.disabled = true; buy.innerHTML = '<span class="spin"></span>';
+      const go = await check(2000);
+      if (!here()) return;
+      if (sold) return;
+      buy.disabled = false; if (go) buy.innerHTML = html;
+      else return toast(L("Цена изменилась, проверь её и нажми ещё раз"), "err");
+    }
+    direct ? buyPortals(it, buy) : openLink(url);
+  };
   document.getElementById("copyL").onclick = async () => {
     haptic(); try { await navigator.clipboard.writeText(url); toast(L("Ссылка скопирована")); } catch { toast(url); } };
   const at0 = MK.attrs || { models: [], backdrops: [] };
@@ -1849,8 +2041,18 @@ function itemSheet(it, dir = 0) {
     try {
       const c = await api("/api/market/compare?" + q);
       if (el()) el().innerHTML = whereHtml(it, c, model);
-      document.querySelectorAll("#where [data-buy]").forEach(b => b.onclick = () => { haptic();
+      document.querySelectorAll("#where [data-buy]").forEach(b => b.onclick = async () => { haptic();
         const v = b.dataset.v, lot = c[v]?.lot;
+        if (lot) {
+          const html = b.innerHTML; b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+          const r = await lotState({ ...lot, venue: v, title: it.title, model: model?.name }, 2000);
+          if (!b.isConnected) return;
+          if (r.alive === false) { b.textContent = L("Продан"); return toast(L("Уже продан или снят с продажи"), "err"); }
+          b.disabled = false; b.innerHTML = html;
+          if (r.alive && r.ton != null && r.ton !== lot.ton) { lot.ton = r.ton; lot.price_raw = null;
+            const wp = b.closest(".wr").querySelector(".wp"); wp.firstChild.textContent = `${num(r.ton)} TON`;
+            return toast(L("Цена изменилась, проверь её и нажми ещё раз"), "err"); }
+        }
         if (v === "portals" && S.prefs?.portals_connected && lot) buyPortals({ ...lot, title: it.title }, b); else openLink(b.dataset.buy); });
       const pe = document.getElementById("profit");
       if (pe && S.prefs?.profit_calc && it.ton != null) pe.innerHTML = profitHtml(resaleRows(it.venue, it.ton, c), it.venue);
