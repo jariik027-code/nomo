@@ -956,6 +956,9 @@ body.lock { overflow: hidden; }
 .ptot small { display: block; font-size: 12.5px; color: var(--muted); } .ptot b { font-size: 19px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; } .ptot em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 6px; } .ptot p { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
 .cap .m .good, .cap .m .bad { font-weight: 650; }
 .gcost { display: flex; gap: 8px; margin-bottom: 14px; } .gcost input { flex: 1; min-width: 0; height: 42px; border-radius: 12px; border: 1px solid transparent; background: var(--tr); padding: 0 14px; font-size: 16px; outline: none; } .gcost input:focus { border-color: rgba(255,255,255,.35); }
+.empty.dim { opacity: .45; transition: opacity .2s; }
+.lr small .spin { display: inline-block; width: 15px; height: 15px; border-width: 2px; vertical-align: -2px; }
+.sheet .sk { background: linear-gradient(90deg, #29292c 0%, #3a3a3e 50%, #29292c 100%); background-size: 200% 100%; }
 </style>
 </head>
 <body>
@@ -1549,6 +1552,7 @@ async function renderHot(app) {
         document.getElementById("hotR").onclick = () => { haptic(); renderHot(app); }; }
       hotSoon(); return; }
     if (box.isConnected) { box.classList.remove("dim"); drawHot(); hotSoon(); }
+    loadCols().catch(() => {}); // the first alert should not wait for the list of gifts
   };
   const pick = (id, b) => { haptic(); document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle("on", x === b)); HOT.limit = 24; box.classList.add("dim"); load().finally(() => box.classList.remove("dim")); };
   document.getElementById("hotA").onclick = () => { haptic(); alertSheet({}); };
@@ -1739,7 +1743,7 @@ async function giftSheet(g) {
   });
   const dis = v => ["gal", "gmk"].forEach(i => { const b = document.getElementById(i); if (b && box.isConnected) b.disabled = v; }); dis(true);
   const none = t => { if (box.isConnected) box.innerHTML = `<div class="note" style="margin:0 2px">${t}</div>`; };
-  try { if (!MK.cols) MK.cols = await api("/api/market/collections"); } catch (e) { return none(esc(e.message)); }
+  try { await loadCols(); } catch (e) { return none(esc(e.message)); }
   const col = MK.cols.find(c => c.title === g.title); if (!col) return none(L("Такие подарки сейчас не продаются"));
   if (!box.isConnected) return;
   const model = { id: null, name: g.model }; dis(false);
@@ -1783,7 +1787,7 @@ async function renderMarket(app, fresh) {
   if (MK.col) return renderCollection(app, fresh);
   if (!MK.cols || fresh) {
     app.innerHTML = `<div class="wrap"><div class="h1">${L("Маркет")}</div><div class="sk" style="height:46px;margin:14px 0"></div><div class="cols">${'<div class="sk" style="aspect-ratio:.75"></div>'.repeat(9)}</div></div>`;
-    MK.cols = await api("/api/market/collections");
+    await loadCols(fresh); if (S.tab !== "market" || MK.col) return;
   }
   const priced = MK.cols.filter(c => c.best_ton);
   const cheapest = priced.slice().sort((a, b) => a.best_ton - b.best_ton)[0];
@@ -1957,7 +1961,7 @@ async function renderCollection(app, fresh) {
     <div id="tail">${tailHtml()}</div>
   </div>`;
   document.getElementById("bk").onclick = () => { haptic(); MK.col = null; render(); };
-  const pickVenue = v => { haptic(); MK.v = v; refreshCollection(app, false); };
+  const pickVenue = v => { haptic(); MK.v = v; document.querySelectorAll("#vch button").forEach(x => x.classList.toggle("on", x.dataset.v === v)); refreshCollection(app, false); };
   document.getElementById("srt").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.s === MK.sort) return; haptic();
     MK.sort = b.dataset.s; if (MK.sort === "deal" && MK.v === "portals") MK.v = "all";
     document.querySelectorAll("#srt button").forEach(x => x.classList.toggle("on", x === b)); refreshCollection(app, false); };
@@ -1992,7 +1996,7 @@ function bindTail(app) {
   document.getElementById("more")?.addEventListener("click", e => busy(e.currentTarget, async () => { await loadListings(true); renderCollection(app); }));
 }
 async function refreshCollection(app, withCompare = true, keepFocus = false) {
-  app.querySelector(".grid")?.classList.add("dim");
+  app.querySelector(".grid, .empty")?.classList.add("dim");
   const my = (MK.rq = (MK.rq || 0) + 1);
   const fid = keepFocus ? document.activeElement?.id : null, pos = fid ? document.activeElement.selectionStart : null;
   try { await Promise.all([loadListings(), withCompare ? loadCompare() : null]); } catch (e) { fail(e); }
@@ -2540,7 +2544,7 @@ function alertSheet(pre) {
       if (st.ask !== b.dataset.k) { st.ask = b.dataset.k; st.pct = ASKS[st.ask].kind === "change" ? 5 : 10; if (st.ask !== "cheap") st.autobuy = false; }
       next(); });
   };
-  const colStep = () => colPicker(c => { st.col = c; st.attrs = null; st.f = { model: null, backdrop: null, pattern: null }; st.auto = true; st.cmp = null; draw(); }, L("Какой подарок?"), st.col ? draw : askStep);
+  const colStep = () => colPicker(c => { st.col = c; st.attrs = st.attrsP = null; st.f = { model: null, backdrop: null, pattern: null }; st.auto = true; st.cmp = null; draw(); }, L("Какой подарок?"), st.col ? draw : askStep);
   // texts that depend on the numbers: redrawn while typing, the inputs stay
   const fill = () => {
     if (st.ask === "cheap" && st.auto && st.cmp) { st.price = String(suggest(5) || ""); const i = document.getElementById("aprice"); if (i) i.value = st.price; }
@@ -2602,11 +2606,15 @@ function alertSheet(pre) {
     document.getElementById("abuy")?.addEventListener("click", () => { haptic(); if (!isPro()) return proSheet(); st.autobuy = !st.autobuy;
       if (st.autobuy && !st.venues.includes("portals")) st.venues = Object.keys(VEN).filter(x => x === "portals" || st.venues.includes(x));
       draw(); });
-    sheet.querySelectorAll("[data-pick]").forEach(b => b.onclick = async () => {
+    sheet.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => {
       haptic(); const what = b.dataset.pick;
       if (what === "col") return colStep();
-      if (!st.attrs) { try { st.attrs = await api(`/api/market/attributes?gift_id=${st.col.id}&title=${encodeURIComponent(st.col.title)}`); } catch (e) { return fail(e); } }
-      attrSheet(what, st.attrs, st.f[what], v => { st.f[what] = v; st.cmp = null; draw(); }, st.col.title);
+      const show = () => attrSheet(what, st.attrs, st.f[what], v => { st.f[what] = v; st.cmp = null; draw(); }, st.col.title);
+      if (st.attrs) return show();
+      open(`<div class="sheet-t"><button class="sback press" id="cpb" aria-label="${L("Назад")}"><i class="ti ti-chevron-left"></i></button>${{ model: L("Модель"), backdrop: L("Фон"), pattern: L("Узор") }[what]}</div><div id="atw"></div>`);
+      document.getElementById("cpb").onclick = () => { haptic(); draw(); };
+      const col = st.col, get = () => st.attrsP ||= api(`/api/market/attributes?gift_id=${col.id}&title=${encodeURIComponent(col.title)}`).finally(() => { st.attrsP = null; });
+      fillSheet(document.getElementById("atw"), get, d => { st.attrs = d; show(); });
     });
     document.getElementById("saveA").onclick = e => busy(e.currentTarget, async () => {
       const r = rule();
@@ -2620,17 +2628,31 @@ function alertSheet(pre) {
   };
   next();
 }
-async function colPicker(onPick, title = L("Коллекция"), back = null) {
-  if (!MK.cols) { try { MK.cols = await api("/api/market/collections"); } catch (e) { return fail(e); } }
+// all collections: one request at a time, whoever asks
+let colsP = null;
+const loadCols = fresh => MK.cols && !fresh ? Promise.resolve(MK.cols) : colsP ||= api("/api/market/collections").then(c => MK.cols = c).finally(() => { colsP = null; });
+const skRows = n => '<div class="sk" style="height:52px;border-radius:14px;margin-bottom:6px"></div>'.repeat(n);
+// a list in the open sheet that waits for the server: rows of a skeleton first, then the list or a way to try again
+async function fillSheet(box, load, show) {
+  box.innerHTML = skRows(6);
+  const here = () => box.isConnected && sheet.classList.contains("open");
+  try { const d = await load(); if (here()) show(d); }
+  catch (e) { if (!here()) return;
+    box.innerHTML = `<div class="note" style="text-align:center;margin:26px 10px 14px">${esc(e.message)}</div><button class="btn sec" id="fsR">${L("Повторить")}</button>`;
+    document.getElementById("fsR").onclick = () => { haptic(); fillSheet(box, load, show); }; }
+}
+function colPicker(onPick, title = L("Коллекция"), back = null) {
   openSheet(`<div class="sheet-t">${back ? `<button class="sback press" id="cpb" aria-label="${L("Назад")}"><i class="ti ti-chevron-left"></i></button>` : ""}${title}</div><div class="search" style="margin-bottom:8px"><i class="ti ti-search"></i><input id="cpq" placeholder="${L("Найти коллекцию")}" autocomplete="off"></div><div class="pick" id="cpl"></div>`);
   if (back) document.getElementById("cpb").onclick = () => { haptic(); back(); };
-  const draw = q => {
-    document.getElementById("cpl").innerHTML = MK.cols.filter(c => !q || c.title.toLowerCase().includes(q)).map(c =>
+  const cpl = document.getElementById("cpl"), cpq = document.getElementById("cpq");
+  const draw = () => { const q = cpq.value.trim().toLowerCase();
+    cpl.innerHTML = MK.cols.filter(c => !q || c.title.toLowerCase().includes(q)).map(c =>
       `<button class="prow" data-id="${c.id}"><span class="pi">${img(c.image)}</span><span class="g">${esc(c.title)}</span><span class="c">${c.best_ton ? `${L("от ")}${num(c.best_ton)} TON` : c.floor_stars ? L("от ") + num(c.floor_stars) + STAR : ""}</span></button>`).join("")
       || `<div class="note" style="text-align:center;margin:24px 0">${L("Ничего не нашлось")}</div>`;
-    document.querySelectorAll("#cpl .prow").forEach(b => b.onclick = () => { haptic(); onPick(MK.cols.find(c => String(c.id) === b.dataset.id)); });
+    cpl.querySelectorAll(".prow").forEach(b => b.onclick = () => { haptic(); onPick(MK.cols.find(c => String(c.id) === b.dataset.id)); });
   };
-  draw(""); document.getElementById("cpq").oninput = e => draw(e.target.value.trim().toLowerCase());
+  cpq.oninput = () => { if (MK.cols) draw(); };
+  MK.cols ? draw() : fillSheet(cpl, loadCols, draw);
 }
 
 // ---------- ⚙️ profile ----------
@@ -2639,13 +2661,20 @@ const savePrefs = async b => { try { await api("/api/prefs", { method: "POST", b
 const openSec = k => { haptic(); S.sec = k; render(); scrollTo({ top: 0 }); };
 // one question, a few answers: closes itself after the choice
 function optSheet(id, title, note, opts, cur, onPick) {
+  const row = document.getElementById({ tglots: "sTg", defcur: "sCur", deflang: "sLang" }[id]);
   openSheet(`<div class="sheet-t">${title}</div><div class="opts" id="${id}">${opts.map(([k, t, d]) => `<button class="opt ${k === cur ? "on" : ""}" data-o="${k}"><span class="g">${t}${d ? `<small>${d}</small>` : ""}</span>${k === cur ? '<i class="ti ti-check"></i>' : ""}</button>`).join("")}</div>${note ? `<div class="note">${note}</div>` : ""}`);
-  document.getElementById(id).onclick = e => { const b = e.target.closest("button"); if (!b) return; haptic(); closeSheet(); if (b.dataset.o !== cur) onPick(b.dataset.o); };
+  document.getElementById(id).onclick = e => { const b = e.target.closest("button"); if (!b) return; haptic(); closeSheet(); if (b.dataset.o === cur) return;
+    const v = row?.querySelector("small"); if (v) v.innerHTML = '<span class="spin"></span>'; onPick(b.dataset.o); };
 }
 async function renderSettings(app) {
   if (S.sec === "notif" || S.sec === "more") return renderSec(app, S.sec);
-  const first = !S.prefs; await loadState(); if (first && !S.prefs) S.prefs = {};
-  if (S.tab !== "settings") return;
+  // what is known is drawn at once, the fresh numbers replace it when they come
+  if (!S.state) await loadState();
+  drawSettings(app);
+  const key = () => JSON.stringify([S.state, S.prefs]), was = key(); await loadState();
+  if (S.tab === "settings" && !S.sec && was !== key()) drawSettings(app);
+}
+function drawSettings(app) {
   const st = S.state, u = st.user, P = S.prefs || {};
   const row = (id, icon, title, value = "") => `<button class="lr" id="${id}"><i class="ti ${icon}"></i><span>${title}</span><small>${value}</small><i class="ti ti-chevron-right"></i></button>`;
   app.innerHTML = `<div class="wrap">
@@ -2662,15 +2691,14 @@ async function renderSettings(app) {
   on("sGifts", () => { haptic(); go("gifts"); }); on("sInv", () => { haptic(); inviteSheet(); }); on("sTour", () => { haptic(); tour(0); }); on("sNotif", () => openSec("notif")); on("sMore", () => openSec("more"));
   on("sTg", () => { haptic(); optSheet("tglots", L("Лоты Telegram"), L("Часть лотов покупается только через кошелёк, встроенный в Telegram. Выбор действует на находки, маркет и алерты."),
     TG_WAYS().map(([k, t]) => [k, t, { "": L("Показывать любые"), plain: L("Можно купить без кошелька"), wallet: L("Только через кошелёк") }[k]]), P.tg_lots || "",
-    async k => { if (await savePrefs({ tg_lots: k })) { MK.tg = null; MK.stale = true; HOT.at = 0; HOT.items = []; toast(L("Сохранено")); render(); } }); });
+    async k => { if (await savePrefs({ tg_lots: k })) { MK.tg = null; MK.stale = true; HOT.at = 0; HOT.items = []; toast(L("Сохранено")); } render(); }); });
   on("sCur", () => { haptic(); optSheet("defcur", L("Валюта"), L("В ней показываются цены коллекций и новые алерты"), [["TON", `${TON} TON`], ["STARS", `${STAR} Stars`]], u.currency === "STARS" ? "STARS" : "TON",
-    async c => { try { await api("/api/settings", { method: "POST", body: { currency: c } }); render(); } catch (e) { fail(e); } }); });
+    async c => { try { await api("/api/settings", { method: "POST", body: { currency: c } }); S.state.user.currency = c; } catch (e) { fail(e); } render(); }); });
   on("sLang", () => { haptic(); optSheet("deflang", L("Язык"), "", [["ru", "Русский"], ["en", "English"]], LANG, async l => {
-    try { await api("/api/settings", { method: "POST", body: { lang: l } }); store.set("nomo_tab", "settings"); if (!syncLang(l)) toast(L("Что-то пошло не так"), "err"); } catch (e) { fail(e); } }); });
+    try { await api("/api/settings", { method: "POST", body: { lang: l } }); store.set("nomo_tab", "settings"); if (!syncLang(l)) toast(L("Что-то пошло не так"), "err"); } catch (e) { fail(e); render(); } }); });
 }
 async function renderSec(app, sec) {
-  try { S.prefs = await api("/api/prefs"); } catch (e) { if (!S.prefs) throw e; }
-  if (S.tab !== "settings" || S.sec !== sec) return;
+  if (!S.prefs) { app.innerHTML = `<div class="wrap">${skRows(5)}</div>`; S.prefs = await api("/api/prefs"); if (S.tab !== "settings" || S.sec !== sec) return; }
   const prefs = S.prefs;
   const tog = (key, icon, color, title, sub) => `<div class="set-row"><div class="g"><div class="t">${title}</div><div class="m">${sub}</div></div><div class="switch ${prefs[key] ? "on" : ""}" data-pref="${key}"></div></div>`;
   const numRow = (key, color, icon, title, sub, unit) => `<div class="set-row"><div class="g"><div class="t">${title}</div><div class="m">${sub}</div></div><input class="num-in" data-num="${key}" inputmode="decimal" value="${esc(prefs[key] ?? "")}"><span class="unit">${unit === "⭐" ? STAR : unit}</span></div>`;
