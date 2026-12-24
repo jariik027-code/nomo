@@ -959,6 +959,18 @@ body.lock { overflow: hidden; }
 .empty.dim { opacity: .45; transition: opacity .2s; }
 .lr small .spin { display: inline-block; width: 15px; height: 15px; border-width: 2px; vertical-align: -2px; }
 .sheet .sk { background: linear-gradient(90deg, #29292c 0%, #3a3a3e 50%, #29292c 100%); background-size: 200% 100%; }
+/* where to sell */
+.ghead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; } #gsrch[hidden] { display: none; }
+.gft { align-items: center; } .gft > .ti { font-size: 18px; color: var(--dim); }
+.gbest { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; margin-top: 4px; } .gbest.off { color: var(--muted); font-weight: 500; } .gbest .spin { width: 14px; height: 14px; border-width: 2px; }
+.gft .hp { margin: 0; } .gn .good, .gn .bad { font-weight: 650; }
+.ptot > div { grid-column: 1 / -1; } .ptot .pl b { font-size: 16px; }
+.slv { border-radius: 16px; overflow: hidden; background: #2c2c2e; }
+.slr { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 14px; text-align: left; } .slr + .slr { border-top: 1px solid rgba(255,255,255,.08); } .slr:active { background: rgba(255,255,255,.05); }
+.slr.best { background: rgba(48,209,88,.12); }
+.sln { display: flex; align-items: center; gap: 7px; font-size: 15.5px; } .sln b { font-weight: 650; } .sln em { font-style: normal; font-size: 12px; font-weight: 650; color: var(--green); }
+.slg { text-align: right; } .slg b { font-size: 16.5px; font-weight: 700; white-space: nowrap; } .slg small { display: none; } .slr.best .slg small { display: block; font-size: 12px; color: var(--muted); }
+.sla { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.4; color: var(--muted); } .sla i { font-style: normal; color: #ffb340; }
 </style>
 </head>
 <body>
@@ -967,6 +979,7 @@ body.lock { overflow: hidden; }
   <nav class="nav" id="nav">
     <button data-tab="hot" class="on"><i class="ti ti-discount-2"></i><span data-t>Находки</span></button>
     <button data-tab="market"><i class="ti ti-building-store"></i><span data-t>Маркет</span></button>
+    <button data-tab="gifts"><i class="ti ti-gift"></i><span data-t>Подарки</span></button>
     <button data-tab="alerts"><i class="ti ti-bell"></i><span data-t>Алерты</span></button>
   </nav>
   <button class="me press" id="me" data-tab="settings" data-l="Профиль" aria-label="Настройки"><div class="in" id="meIn">N</div></button>
@@ -1051,6 +1064,8 @@ const EN = {
   "Где искать": "Where to look",
   "Где купить": "Where to buy",
   "Где покупать": "Where to buy",
+  "Где продать дороже": "Where it sells for more",
+  "Где твой подарок можно продать дороже": "Where your gift sells for more",
   "Готово, напишу в чат": "Done, I'll message you",
   "Да": "Yes",
   "Дальше": "Next",
@@ -1059,8 +1074,9 @@ const EN = {
   "Дополнительно": "Advanced",
   "Друзей пришло": "Friends joined",
   "Если его нет, в Telegram вместо «Купить» будет «ОК»": "Without it, Telegram shows “OK” instead of “Buy”",
+  "Если продать всё на лучших площадках": "If you sell everything on the best marketplaces",
   "Ещё не срабатывал": "Hasn't fired yet",
-  "Ещё считаю, это недолго": "Still checking, it won't take long",
+  "Ещё считаю остальные подарки.": "Still working on the other gifts.",
   "Ещё": "Another",
   "За 24 часа: потрачено": "Last 24 hours: spent",
   "За звёзды продают только в Telegram, на Portals и MRKT цены в TON": "Only Telegram sells for Stars; Portals and MRKT use TON",
@@ -1087,6 +1103,7 @@ const EN = {
   "Коллекция": "Collection",
   "Коллекция, модель, номер или ссылка": "Name, number or link",
   "Комиссии для расчёта перепродажи": "Fees for the resale estimate",
+  "Комиссии съедят почти всю цену": "Fees would take almost all of it",
   "Кто-то улучшил подарок": "Someone upgraded a gift",
   "Кто-то улучшит подарок": "Someone upgrades a gift",
   "Купит лот Portals до": "Buys a Portals listing at up to",
@@ -1101,6 +1118,7 @@ const EN = {
   "Лоты Telegram": "Telegram lots",
   "Лоты дешевле флора своей модели на Portals. Это выборка из самых дешёвых лотов, без подгрузки.": "Listings below the Portals floor of their model. This is a selection of the cheapest ones, it doesn’t load more.",
   "Лоты дешевле, чем обычно продают такую модель": "Listings below what the model usually sells for",
+  "Лучше на": "Best on",
   "Любая цена": "Any price",
   "Любая": "Any",
   "Любой": "Any",
@@ -1112,7 +1130,6 @@ const EN = {
   "Можно купить без кошелька": "Can be bought without the wallet",
   "Можно перепродать": "Can be resold for more",
   "Мои алерты": "My alerts",
-  "Мои подарки": "My gifts",
   "Моя цена, не больше": "My price, at most",
   "На паузе": "Paused",
   "На": "On",
@@ -1154,18 +1171,18 @@ const EN = {
   "Отключить ключ Portals? Автопокупка выключится.": "Disconnect the Portals key? Auto-buy will be turned off.",
   "Отключить": "Disconnect",
   "Открой Portals → профиль → Partner API и скопируй ключ": "Open Portals → profile → Partner API and copy the key",
-  "Открой подарок и укажи, за сколько купил, тогда посчитаю прибыль.": "Open a gift and enter what you paid to see the profit.",
   "Открыть Portals": "Open Portals",
-  "Открыть в Telegram": "Open in Telegram",
+  "Открыть": "Open",
   "Официальный API Portals: покупка в один тап прямо из Nomo и автопокупка по алертам. Ключ хранится зашифрованно и не показывается никому.": "The official Portals API: one-tap purchases right from Nomo and auto-buy from alerts. The key is stored encrypted and is never shown to anyone.",
+  "Оценка по самым дешёвым лотам и недавним продажам такой модели. Комиссия и перевод уже вычтены, точной цены не обещаю.": "Estimated from the cheapest listings and recent sales of this model. Fees and transfer are already taken off; the exact price isn't guaranteed.",
+  "Оценка по самым дешёвым лотам: недавних продаж мало. Комиссия и перевод уже вычтены, точной цены не обещаю.": "Estimated from the cheapest listings, as recent sales are few. Fees and transfer are already taken off; the exact price isn't guaranteed.",
   "Очистить": "Clear",
   "Ошибка": "Error",
   "Перевод на маркет": "Transfer to a marketplace",
   "Площадка": "Marketplace",
-  "По недавним продажам на MRKT": "From recent sales on MRKT",
-  "По самой низкой цене на Portals, продаж мало": "From the lowest price on Portals, sales are few",
   "Повторить": "Try again",
   "Под этот фильтр сейчас ничего не продаётся. Поставь алерт — я сообщу, когда появится.": "Nothing matches this filter right now. Set an alert and I’ll tell you when something appears.",
+  "Подарки": "Gifts",
   "Подарок": "Gift",
   "Подключить за": "Get it for",
   "Подключить": "Connect",
@@ -1183,24 +1200,28 @@ const EN = {
   "Попробуй другую площадку или цену повыше": "Try another marketplace or a higher price",
   "Попробуй название коллекции, модель, номер подарка или ссылку t.me/nft/…": "Try a collection name, model, gift number or a t.me/nft/… link",
   "Популярные": "Popular",
+  "После комиссий и перевода почти ничего не останется.": "Almost nothing would be left after fees and transfer.",
   "После комиссий останется от": "Left after fees, at least",
   "Посмотреть лоты": "View listings",
+  "Посмотреть такие же лоты": "View similar listings",
   "Поставим первый алерт?": "Set your first alert?",
   "Поставить алерт на такие же": "Set an alert for the same model",
   "Поставить алерт": "Set an alert",
   "Потом": "Later",
   "Появился новый номер, можно найти владельца": "A new number appears, you can find its owner",
   "Предыдущий лот": "Previous listing",
-  "Прибыль после комиссии": "Profit after the fee",
   "Прибыль": "Profit",
+  "Прибыль, если продать сейчас": "Profit if sold now",
   "Пригласить друга": "Invite a friend",
   "Пригласить": "Invite",
+  "Примерно, после комиссий и перевода.": "Approximate, after fees and transfer.",
   "Продаж мало, обычную цену не считаю": "Too few sales for a usual price",
   "Продажа по текущему флору той же модели. Комиссии и стоимость перевода меняются в настройках.": "Based on selling at the current floor of the same model. You can change fees and transfer costs in settings.",
   "Продан": "Sold",
   "Продать в": "Sell on",
   "Продлить, когда закончатся бесплатные дни": "Keep it after the free days end",
   "Пропустить": "Skip",
+  "Просят дороже, чем обычно покупают": "Asking more than people usually pay",
   "Профиль": "Profile",
   "Работает": "On",
   "Редкие": "Rare",
@@ -1215,11 +1236,11 @@ const EN = {
   "Свой алерт на такие же": "Custom alert for similar gifts",
   "Сейчас всё это открыто бесплатно. Если купить раньше, оставшиеся дни не сгорят": "All of this is free for you right now. If you buy early, you keep the remaining days",
   "Сейчас ничего дешёвого нет": "Nothing cheap right now",
+  "Сейчас просят от": "Listed from",
   "Сейчас самый дешёвый стоит": "The cheapest one now is",
-  "Сейчас стоит примерно": "Worth about now",
-  "Сейчас стоят примерно": "Worth about",
+  "Сейчас такие не продают": "None are listed right now",
   "Сейчас таких лотов нет в продаже": "None are listed right now",
-  "Сколько просят за такую модель": "Asking prices for this model",
+  "Сейчас такую модель никто не продаёт, сравнить не с чем.": "Nobody is selling this model right now, so there is nothing to compare.",
   "Сколько угодно алертов": "Unlimited alerts",
   "Скопировать ссылку": "Copy the link",
   "Скопировать": "Copy",
@@ -1238,22 +1259,22 @@ const EN = {
   "Сохранить": "Save",
   "Список обновился": "The list has been refreshed",
   "Спред между маркетами": "Spread between markets",
+  "Сравниваю площадки": "Comparing marketplaces",
+  "Сравниваю площадки, это несколько секунд.": "Comparing marketplaces, a few seconds.",
   "Сравниваю цены с недавними продажами. Первые лоты появятся здесь сами через несколько минут.": "Comparing prices with recent sales. The first ones will appear here in a few minutes.",
   "Сразу купит новый лот Portals не дороже цены выше. Лимиты — в настройках": "Buys a new Portals listing right away if it’s within the price above. Limits are in settings",
   "Ссылка скопирована": "Link copied",
   "Считаю по текущим ценам. Они могут измениться, прибыль не гарантирована.": "Based on current prices. They can change, and profit is not guaranteed.",
-  "Сюда попадают улучшенные подарки, которые видны в твоём профиле Telegram": "Upgraded gifts visible on your Telegram profile appear here",
+  "Сюда попадают улучшенные подарки, которые видны в твоём профиле Telegram. Покажу, где каждый продать дороже.": "Upgraded gifts visible on your Telegram profile appear here. I'll show where each one sells for more.",
   "Такие лоты быстро разбирают. Поставь алерт, и я напишу, когда появится нужный.": "They sell quickly. Set an alert and I'll message you when the right one appears.",
   "Такие лоты уже есть, сейчас от": "Some are already listed, from",
   "Такие подарки сейчас не продаются": "These gifts aren't on sale right now",
-  "Такие почти не продают, оценить не могу": "These rarely sell, so there is no estimate",
-  "Такую модель сейчас никто не продаёт": "Nobody is selling this model right now",
   "Тихие часы": "Quiet hours",
   "Только через кошелёк": "Only through the wallet",
   "Три коротких экрана, меньше минуты": "Three short screens, under a minute",
   "Ты называешь цену, я жду такой лот": "You name a price, I wait for it",
-  "Убыток после комиссии": "Loss after the fee",
   "Убыток": "Loss",
+  "Убыток, если продать сейчас": "Loss if sold now",
   "Уведомлений": "Messages sent",
   "Уведомления": "Notifications",
   "Увидишь обычную цену, прошлые продажи и где такой же дешевле. Кнопка «Купить» откроет площадку, где его продают.": "See the usual price, past sales and where the same model is cheaper. Buy opens the marketplace that sells it.",
@@ -1262,6 +1283,7 @@ const EN = {
   "Уже продан или снят с продажи": "Already sold or no longer for sale",
   "Узнаю текущую цену…": "Checking the current price…",
   "Узор": "Symbol",
+  "Указать, за сколько купил": "Add what you paid",
   "Уточнить": "Narrow down",
   "Флор": "Floor",
   "Фон": "Backdrop",
@@ -1318,18 +1340,17 @@ const EN = {
   "от ": "from ",
   "от": "from",
   "перевод −": "transfer −",
+  "по желанию": "optional",
   "подарок": "gift",
   "покупок": "purchases:",
+  "получишь": "you get",
   "появится дешевле": "gets cheaper",
   "разница": "spread",
   "сейчас недоступен": "is unavailable right now",
-  "считаю": "checking",
   "такая же модель дешевле на": "the same model is cheaper by",
   "такой же": "the same one",
   "только что": "just now",
   "флор": "floor",
-  "цена и прибыль": "value and profit",
-  "цена покупки?": "price paid?",
   "ч назад": "h ago",
   "шт": "pcs",
   "это максимум": "that's the maximum",
@@ -1453,7 +1474,7 @@ document.getElementById("nav").onclick = e => { const b = e.target.closest("butt
 document.getElementById("me").onclick = () => { haptic(); go("settings"); };
 function setNav() {
   document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x.dataset.tab === S.tab));
-  document.getElementById("me").classList.toggle("on", S.tab === "settings" || S.tab === "gifts");
+  document.getElementById("me").classList.toggle("on", S.tab === "settings");
 }
 
 async function loadState() { S.state = await api("/api/state"); if (syncLang(S.state.lang)) return new Promise(() => {}); if (!S.prefs) { try { S.prefs = await api("/api/prefs"); } catch {} } renderTop(); }
@@ -1669,51 +1690,69 @@ function inviteSheet() {
   document.getElementById("invC").onclick = async () => { haptic(); try { await navigator.clipboard.writeText(r.link); toast(L("Ссылка скопирована")); } catch { toast(r.link); } };
 }
 
-// ---------- 🎁 my gifts and what they are worth (opened from the profile) ----------
-const PF = { total: null, fee: 2, t: null };
+// ---------- 🎁 my gifts: where each one sells for more ----------
+const PF = { fee: 2, t: null, at: 0, n: 0 };
+const SELL_URL = { mrkt: "https://t.me/mrkt/app", portals: "https://t.me/portals/market" };
+const bestOf = g => g.best ? (g.sell || []).find(x => x.venue === g.best) : null;
+// what is left if the gift goes to the advised venue, against what was paid
+const gainOf = g => g.cost == null ? null : bestOf(g) ? bestOf(g).net - g.cost : g.profit;
 async function loadGifts(fresh) {
   const d = await api("/api/portfolio" + (fresh ? "?fresh=1" : "")), old = new Map((S.gifts || []).map(g => [g.slug, g]));
   S.gifts = d.items.map(g => Object.assign(old.get(g.slug) || {}, g)); // an open gift keeps its object
-  PF.total = d.total; PF.fee = d.fee; clearTimeout(PF.t);
-  if (d.waiting) PF.t = setTimeout(async () => { if (S.tab !== "gifts" || document.hidden) return;
-    try { await loadGifts(); } catch { return; }
-    if (S.tab === "gifts" && document.activeElement?.id !== "q") renderGifts(document.getElementById("app")); GSH.draw?.(); }, 10000);
+  PF.fee = d.fee; PF.at = Date.now(); clearTimeout(PF.t); PF.n = d.waiting ? PF.n + 1 : 0;
+  if (d.waiting) giftsSoon(PF.n > 20 ? 15000 : 2500);
 }
+function giftsSoon(ms) {
+  clearTimeout(PF.t);
+  PF.t = setTimeout(async () => { if (S.tab !== "gifts" || document.hidden) return;
+    try { await loadGifts(); } catch { return; }
+    if (S.tab === "gifts") { drawGifts(); GSH.draw?.(); } }, ms);
+}
+document.addEventListener("visibilitychange", () => { if (S.tab === "gifts" && !document.hidden && S.gifts) giftsSoon(200); });
 const GSH = { draw: null }; // redraws the numbers of the open gift
-const pnl = (v, small) => `<span class="${v >= 0 ? "good" : "bad"}">${sgn(v)}${small ? "" : " TON"}</span>`;
+const pnl = v => `<span class="${v >= 0 ? "good" : "bad"}">${sgn(v)} TON</span>`;
 function giftTotal() {
-  const t = PF.total, all = S.gifts.length, ru = LANG !== "en"; if (!t || !all) return "";
-  const part = t.counted === all ? "" : ru ? `Прибыль посчитана по ${t.counted} из ${all}: у остальных не указана цена покупки или нет оценки.` : `Profit covers ${t.counted} of ${all}: the rest have no purchase price or no estimate.`;
-  return `<div class="ptot"><div><small>${L("Сейчас стоят примерно")}</small><b>${t.value ? `${num(t.value)} TON` : "—"}</b></div>
-    ${t.profit != null ? `<div><small>${t.profit >= 0 ? L("Прибыль") : L("Убыток")}</small><b>${pnl(t.profit)}${t.pct != null ? `<em>${t.pct >= 0 ? "+" : "−"}${num(Math.abs(t.pct))}%</em>` : ""}</b></div>` : ""}
-    <p>${t.profit != null ? `${ru ? `Уже за вычетом комиссии MRKT ${num(PF.fee)}%.` : `After the ${num(PF.fee)}% MRKT fee.`} ${part}` : L("Открой подарок и укажи, за сколько купил, тогда посчитаю прибыль.")}</p></div>`;
+  const all = S.gifts, ok = all.filter(bestOf), ru = LANG !== "en"; if (!ok.length) return "";
+  const sum = ok.reduce((a, g) => a + bestOf(g).net, 0), paid = all.filter(g => gainOf(g) != null), gain = paid.reduce((a, g) => a + gainOf(g), 0);
+  const wait = all.some(g => g.sell_wait);
+  return `<div class="ptot"><div><small>${L("Если продать всё на лучших площадках")}</small><b>≈ ${num(sum.toFixed(2))} TON</b></div>
+    ${paid.length ? `<div class="pl"><small>${gain >= 0 ? L("Прибыль") : L("Убыток")}${paid.length < all.length ? ` ${ru ? `по ${paid.length} из ${all.length}` : `on ${paid.length} of ${all.length}`}` : ""}</small><b>${pnl(gain)}</b></div>` : ""}
+    <p>${wait ? L("Ещё считаю остальные подарки.") : `${L("Примерно, после комиссий и перевода.")}${ok.length < all.length ? ` ${ru ? `Посчитано ${ok.length} из ${all.length}.` : `Covers ${ok.length} of ${all.length}.`}` : ""}`}</p></div>`;
+}
+const giftRow = g => { const b = bestOf(g), v = gainOf(g);
+  return `<div class="hot gft press" role="button" tabindex="0" data-g="${esc(g.slug)}">
+    <span class="hi" style="${bgOf(g)}">${img(g.image)}</span>
+    <span class="hx"><b>${esc(g.title)} <i>#${g.num}</i></b><small>${esc(g.model)}</small>
+      ${b ? `<span class="gbest">${vdot(b.venue)}${L("Лучше на")} ${VEN[b.venue].name}</span><span class="hp">≈ ${num(b.net)} TON<span class="hu">${L("получишь")}</span></span>`
+        : `<span class="gbest off">${g.sell_wait ? `<span class="spin"></span>${L("Сравниваю площадки")}` : g.sell?.length ? L("Комиссии съедят почти всю цену") : L("Сейчас такие не продают")}</span>`}
+      ${v != null ? `<small class="gn">${v >= 0 ? L("Прибыль") : L("Убыток")} ${pnl(v)}</small>` : ""}</span>
+    <i class="ti ti-chevron-right"></i></div>`; };
+function drawGifts() {
+  const box = document.getElementById("glist"); if (!box) return;
+  const all = S.gifts, q = S.q.trim().toLowerCase(), shown = all.filter(g => !q || `${g.title} ${g.num} ${g.model} ${g.backdrop} ${g.symbol}`.toLowerCase().includes(q));
+  const html = !all.length ? emptyBox("🎁", L("Здесь будут твои подарки"), L("Сюда попадают улучшенные подарки, которые видны в твоём профиле Telegram. Покажу, где каждый продать дороже."))
+    : `${q ? "" : giftTotal()}${shown.length ? `<div class="hots">${shown.map(giftRow).join("")}</div>` : emptyBox("🔍", L("Ничего не найдено"), L("Попробуй другой запрос"))}
+      <div class="note" style="margin-top:14px">${L("Показываются подарки, которые видны в твоём профиле Telegram")}</div>`;
+  if (box.dataset.h !== html) { box.innerHTML = html; box.dataset.h = html; }
+  const s = document.getElementById("gsrch"); if (s) s.hidden = all.length < 8;
 }
 async function renderGifts(app, fresh) {
-  const head = `<div class="back"><button class="round press" id="bk" aria-label="${L("Назад")}"><i class="ti ti-chevron-left"></i></button><h1>${L("Мои подарки")}</h1>
-    <button class="round press" id="fresh" aria-label="${L("Обновить")}"><i class="ti ti-refresh"></i></button></div>`;
-  const bind = () => { document.getElementById("bk").onclick = () => { haptic(); S.sec = null; go("settings"); }; document.getElementById("fresh").onclick = () => { haptic(); renderGifts(app, true); }; };
-  if (!S.gifts || fresh) {
-    app.innerHTML = `<div class="wrap">${head}<div class="sk" style="height:104px;border-radius:16px;margin-bottom:12px"></div>${skGrid(4)}</div>`; bind();
-    try { await loadGifts(fresh); }
-    catch (e) { if (S.tab === "gifts") { app.innerHTML = `<div class="wrap">${head}${emptyBox("⚠️", L("Не удалось загрузить"), esc(e.message))}</div>`; bind(); } return; }
-    if (S.tab !== "gifts") return;
-  }
-  const all = S.gifts, q = S.q.trim().toLowerCase();
-  const shown = all.filter(g => !q || `${g.title} ${g.num} ${g.model} ${g.backdrop} ${g.symbol}`.toLowerCase().includes(q));
-  app.innerHTML = `<div class="wrap">${head}${giftTotal()}
-    ${all.length > 9 ? `<div class="toolbar"><div class="search"><i class="ti ti-search"></i><input id="q" placeholder="${L("Быстрый поиск")}" value="${esc(S.q)}"></div></div>` : ""}
-    ${all.length ? `<div class="grid g3" id="ggrid">${shown.map(giftCard).join("")}</div>${shown.length ? "" : emptyBox("🔍", L("Ничего не найдено"), L("Попробуй другой запрос"))}
-      <div class="note" style="margin-top:14px">${L("Показываются подарки, которые видны в твоём профиле Telegram")}</div>`
-    : emptyBox("🎁", L("Здесь будут твои подарки"), L("Сюда попадают улучшенные подарки, которые видны в твоём профиле Telegram"))}
-  </div>`;
-  bind();
-  const qi = document.getElementById("q");
-  if (qi) qi.oninput = () => { S.q = qi.value; const p = qi.selectionStart; renderGifts(app); const n = document.getElementById("q"); n.focus(); n.setSelectionRange(p, p); };
-  app.querySelectorAll("#ggrid .card").forEach(el => el.onclick = () => { haptic(); giftSheet(all[+el.dataset.i]); });
+  const known = S.gifts && !fresh;
+  app.innerHTML = `<div class="wrap"><div class="ghead"><div><div class="h1">${L("Подарки")}</div><div class="sub">${L("Где твой подарок можно продать дороже")}</div></div>
+      <button class="round press" id="fresh" aria-label="${L("Обновить")}"><i class="ti ti-refresh"></i></button></div>
+    <div class="search" id="gsrch" hidden style="margin-bottom:12px"><i class="ti ti-search"></i><input id="q" placeholder="${L("Быстрый поиск")}" value="${esc(S.q)}" autocomplete="off"></div>
+    <div id="glist">${known ? "" : `<div class="hots">${'<div class="sk" style="height:112px;border-radius:18px"></div>'.repeat(5)}</div>`}</div></div>`;
+  const box = document.getElementById("glist");
+  document.getElementById("fresh").onclick = () => { haptic(); renderGifts(app, true); };
+  document.getElementById("q").oninput = e => { S.q = e.target.value; drawGifts(); };
+  box.onclick = e => { const el = e.target.closest("[data-g]"), g = el && S.gifts.find(x => x.slug === el.dataset.g); if (g) { haptic(); giftSheet(g); } };
+  box.onkeydown = e => { if (e.key === "Enter" && e.target.dataset.g) e.target.click(); };
+  if (known) { drawGifts(); if (Date.now() - PF.at > 60000 || S.gifts.some(g => g.sell_wait)) giftsSoon(100); return; }
+  try { await loadGifts(fresh); }
+  catch (e) { if (box.isConnected) { box.innerHTML = emptyBox("⚠️", L("Не удалось загрузить"), esc(e.message), `<button class="btn sec" id="gR" style="max-width:220px;margin:0 auto">${L("Повторить")}</button>`);
+    document.getElementById("gR").onclick = () => { haptic(); renderGifts(app, true); }; } return; }
+  if (box.isConnected) drawGifts();
 }
-const giftCard = g => `<div class="card" data-i="${S.gifts.indexOf(g)}"><div class="art" style="${bgOf(g)}">${img(g.image)}<span class="corner r">#${g.num}</span>
-    ${g.value != null ? `<span class="tag">${money(g.value, "TON")}</span>` : g.source === "wait" ? `<span class="tag">${L("считаю")}</span>` : ""}</div>
-    <div class="cap"><div class="t">${esc(g.title)}</div><div class="m">${g.profit != null ? pnl(g.profit) : g.cost == null ? L("цена покупки?") : esc(g.model)}</div></div></div>`;
 function attrsHtml(g) {
   const a = (k, v, r) => `<div class="attr"><small>${k}</small><b>${esc(v || "—")}</b>${r ? `<span class="rar ${rarClass(r)}">${esc(r)}</span>` : ""}</div>`;
   return `<div class="attrs">${a(L("Модель"), g.model, g.model_rarity)}${a(L("Фон"), g.backdrop, g.backdrop_rarity)}${a(L("Узор"), g.symbol, g.symbol_rarity)}</div>`;
@@ -1721,39 +1760,48 @@ function attrsHtml(g) {
 function heroHtml(g, extra = "") {
   return `<div class="reveal" style="--glow:${g.bg?.[0] || "rgba(150,110,255,.6)"}"><img class="rv fb load" src="${esc(g.image.replace(".medium.", ".large."))}" alt="" onload="this.classList.remove('load')" style="${bgOf(g)}"></div>
     <div class="rv-cap"><h2>${esc(g.title)} <span style="color:var(--muted)">#${g.num}</span></h2>
-    <a href="https://t.me/nft/${esc(g.slug)}" target="_blank">${L("Открыть в Telegram")}<i class="ti ti-external-link" style="font-size:13px"></i></a>${extra}</div>`;
+    <a href="https://t.me/nft/${esc(g.slug)}" target="_blank">${esc(g.model)}<i class="ti ti-external-link" style="font-size:13px"></i></a>${extra}</div>`;
 }
-// what the gift is worth, what was paid, and a way to follow the price
-async function giftSheet(g) {
-  const src = { sales: L("По недавним продажам на MRKT"), ask: L("По самой низкой цене на Portals, продаж мало"), wait: L("Ещё считаю, это недолго"), none: L("Такие почти не продают, оценить не могу") };
-  openSheet(`${heroHtml(g)}<div class="kv" id="gnum"></div><div class="note" id="gsrc" style="margin:8px 2px 14px"></div>
-    <div class="lbl">${L("За сколько купил, TON")}</div><div class="gcost"><input id="gcost" inputmode="decimal" autocomplete="off" placeholder="${L("не указано")}" value="${g.cost ?? ""}"><button class="q-btn" id="gsave">${L("Сохранить")}</button></div>
-    ${attrsHtml(g)}<div class="sec-t">${L("Сколько просят за такую модель")}</div><div id="gprice"><div class="sk" style="height:132px;border-radius:14px"></div></div>
-    <div style="height:14px"></div><div class="btns"><button class="btn" id="gal"><i class="ti ti-bell-plus"></i>${L("Следить за ценой")}</button><button class="btn sec" id="gmk">${L("Посмотреть лоты")}</button></div>`);
-  const box = document.getElementById("gprice"), nums = document.getElementById("gnum");
-  GSH.draw = () => { if (!nums.isConnected) { GSH.draw = null; return; }
-    nums.innerHTML = `<div><span>${L("Сейчас стоит примерно")}</span><span>${g.value != null ? money(g.value, "TON") : "—"}</span></div>${g.profit != null ? `<div><span>${g.profit >= 0 ? L("Прибыль после комиссии") : L("Убыток после комиссии")}</span><span>${pnl(g.profit)}</span></div>` : ""}`;
-    document.getElementById("gsrc").textContent = `${src[g.source] || src.none}.`; };
+const openVenue = (g, v) => { haptic(); openLink(SELL_URL[v] || `https://t.me/nft/${g.slug}`); };
+// venues side by side: what they ask and what the owner gets
+function sellHtml(g) {
+  const b = bestOf(g), rows = g.sell || [];
+  if (!rows.length) return g.sell_wait ? `<div class="sk" style="height:190px;border-radius:14px"></div><div class="note" style="margin:8px 2px 0">${L("Сравниваю площадки, это несколько секунд.")}</div>`
+    : `<div class="note" style="margin:0 2px">${L("Сейчас такую модель никто не продаёт, сравнить не с чем.")}</div>`;
+  return `<div class="slv">${rows.map(x => `<button class="slr ${x.venue === g.best ? "best" : ""}" data-sv="${x.venue}">
+      <span class="sln">${vdot(x.venue)}<b>${VEN[x.venue].name}</b>${x.venue === g.best ? `<em>${L("лучше всего")}</em>` : ""}</span>
+      <span class="slg"><b>≈ ${num(Math.max(x.net, 0))} TON</b><small>${L("получишь")}</small></span>
+      <small class="sla">${L("Сейчас просят от")} ${num(x.price)} TON, ${L("комиссия")} ${num(x.fee)}%${x.high ? `<br><i>${L("Просят дороже, чем обычно покупают")}</i>` : ""}</small></button>`).join("")}</div>
+    <div class="note" style="margin:8px 2px 12px">${g.source === "sales" ? L("Оценка по самым дешёвым лотам и недавним продажам такой модели. Комиссия и перевод уже вычтены, точной цены не обещаю.") : L("Оценка по самым дешёвым лотам: недавних продаж мало. Комиссия и перевод уже вычтены, точной цены не обещаю.")}</div>
+    ${b ? `<button class="btn" id="gopen">${L("Открыть")} ${VEN[b.venue].name}</button>` : `<div class="note" style="margin:0 2px">${L("После комиссий и перевода почти ничего не останется.")}</div>`}`;
+}
+function costHtml(g, open) {
+  const v = gainOf(g);
+  if (!open && g.cost == null) return `<button class="amore" id="gask"><b>${L("Указать, за сколько купил")}</b><small>${L("по желанию")}</small><i class="ti ti-chevron-down"></i></button>`;
+  return `<div class="lbl" style="margin-top:14px">${L("За сколько купил, TON")}</div><div class="gcost"><input id="gcost" inputmode="decimal" autocomplete="off" placeholder="${L("не указано")}" value="${g.cost ?? ""}"><button class="q-btn" id="gsave">${L("Сохранить")}</button></div>
+    ${v != null ? `<div class="kv" style="margin-bottom:12px"><div><span>${v >= 0 ? L("Прибыль, если продать сейчас") : L("Убыток, если продать сейчас")}</span><span>${pnl(v)}</span></div></div>` : ""}`;
+}
+function giftSheet(g) {
+  openSheet(`${heroHtml(g)}<div class="sec-t">${L("Где продать дороже")}</div><div id="gsell"></div>
+    <div id="gpaid" style="margin-top:12px"></div>${attrsHtml(g)}
+    <div class="btns" style="margin-top:14px"><button class="btn sec" id="gal"><i class="ti ti-bell-plus"></i>${L("Следить за ценой")}</button><button class="btn sec" id="gmk">${L("Посмотреть такие же лоты")}</button></div>`);
+  const sell = document.getElementById("gsell"), paid = document.getElementById("gpaid"); let open = false;
+  const drawPaid = () => { paid.innerHTML = costHtml(g, open);
+    const ask = document.getElementById("gask"); if (ask) { ask.onclick = () => { haptic(); open = true; drawPaid(); document.getElementById("gcost").focus(); }; return; }
+    const ci = document.getElementById("gcost"); ci.oninput = () => { ci.value = ci.value.replace(",", ".").replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1"); };
+    ci.onkeydown = e => { if (e.key === "Enter") { ci.blur(); document.getElementById("gsave").click(); } };
+    document.getElementById("gsave").onclick = e => busy(e.currentTarget, async () => {
+      await api("/api/portfolio/cost", { method: "POST", body: { slug: g.slug, ton: ci.value === "" ? null : ci.value } });
+      g.cost = ci.value === "" ? null : +ci.value; await loadGifts(); toast(L("Сохранено")); open = false; if (paid.isConnected) drawPaid(); drawGifts(); }); };
+  GSH.draw = () => { if (!sell.isConnected) { GSH.draw = null; return; }
+    const html = sellHtml(g); if (sell.dataset.h !== html) { sell.innerHTML = html; sell.dataset.h = html; }
+    if (document.activeElement?.id !== "gcost" && !open) drawPaid(); };
   GSH.draw();
-  const ci = document.getElementById("gcost"); ci.oninput = () => { ci.value = ci.value.replace(",", ".").replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1"); };
-  ci.onkeydown = e => { if (e.key === "Enter") { ci.blur(); document.getElementById("gsave").click(); } };
-  document.getElementById("gsave").onclick = e => busy(e.currentTarget, async () => {
-    await api("/api/portfolio/cost", { method: "POST", body: { slug: g.slug, ton: ci.value === "" ? null : ci.value } });
-    await loadGifts(); toast(L("Сохранено")); GSH.draw?.(); if (S.tab === "gifts") renderGifts(document.getElementById("app"));
-  });
-  const dis = v => ["gal", "gmk"].forEach(i => { const b = document.getElementById(i); if (b && box.isConnected) b.disabled = v; }); dis(true);
-  const none = t => { if (box.isConnected) box.innerHTML = `<div class="note" style="margin:0 2px">${t}</div>`; };
-  try { await loadCols(); } catch (e) { return none(esc(e.message)); }
-  const col = MK.cols.find(c => c.title === g.title); if (!col) return none(L("Такие подарки сейчас не продаются"));
-  if (!box.isConnected) return;
-  const model = { id: null, name: g.model }; dis(false);
-  document.getElementById("gal").onclick = () => { haptic(); alertSheet({ col, f: { model }, ask: "change" }); };
-  document.getElementById("gmk").onclick = () => { haptic(); closeSheet(); openCollection(col, { model, backdrop: null, pattern: null }); S.tab = "market"; setNav(); render(); };
-  try {
-    const c = await api("/api/market/compare?" + new URLSearchParams({ gift_id: col.id, title: col.title, model_name: g.model })), v = Object.entries(c).filter(([, x]) => x.ton != null).sort((a, b) => a[1].ton - b[1].ton);
-    if (!v.length) return none(L("Такую модель сейчас никто не продаёт"));
-    if (box.isConnected) box.innerHTML = `<div class="kv">${v.map(([k, x]) => `<div><span>${vdot(k)} ${VEN[k].name}</span><span>${L("от ")}${money(x.ton, "TON")}</span></div>`).join("")}</div>`;
-  } catch (e) { none(esc(e.message)); }
+  sell.onclick = e => { const b = e.target.closest("[data-sv]"); if (b) openVenue(g, b.dataset.sv); else if (e.target.closest("#gopen")) openVenue(g, g.best); };
+  // the collection is needed only for these two, its list comes from memory almost always
+  const model = { id: null, name: g.model }, withCol = (b, f) => busy(b, async () => { const c = (await loadCols()).find(x => x.title === g.title); if (!c) throw new Error(L("Такие подарки сейчас не продаются")); if (b.isConnected && sheet.classList.contains("open")) f(c); });
+  document.getElementById("gal").onclick = e => { haptic(); withCol(e.currentTarget, col => alertSheet({ col, f: { model }, ask: "change" })); };
+  document.getElementById("gmk").onclick = e => { haptic(); withCol(e.currentTarget, col => { closeSheet(); openCollection(col, { model, backdrop: null, pattern: null }); S.tab = "market"; setNav(); render(); }); };
 }
 
 // ---------- 🏪 market ----------
@@ -2682,13 +2730,13 @@ function drawSettings(app) {
       <div><div class="nm">${esc(u.name || L("Профиль"))}</div>
         <div class="sub" style="margin:2px 0 0">${u.pro ? `<span style="color:var(--gold);font-weight:600">${u.trial ? L("PRO бесплатно до") : L("PRO до")} ${esc(u.pro_until)}</span>` : L("Бесплатный тариф")}</div></div></div>
     ${u.pro && !u.trial ? "" : `<button class="prow1 press" id="proR"><span>${STAR}<b>Nomo PRO</b><small>${u.trial ? L("Продлить, когда закончатся бесплатные дни") : L("Все находки и сколько угодно алертов")}</small></span><i class="ti ti-chevron-right"></i></button>`}
-    <div class="lst">${row("sGifts", "ti-gift", L("Мои подарки"), L("цена и прибыль"))}${st.ref ? row("sInv", "ti-users-plus", L("Пригласить друга"), `+${st.ref.days} ${LANG === "en" ? "days" : plural(st.ref.days, "день", "дня", "дней")} PRO`) : ""}</div>
+    ${st.ref ? `<div class="lst">${row("sInv", "ti-users-plus", L("Пригласить друга"), `+${st.ref.days} ${LANG === "en" ? "days" : plural(st.ref.days, "день", "дня", "дней")} PRO`)}</div>` : ""}
     <div class="lst">${row("sNotif", "ti-bell", L("Уведомления"))}${row("sTg", "ti-wallet", L("Лоты Telegram"), TG_NAME(P.tg_lots))}${row("sCur", "ti-coin", L("Валюта"), u.currency === "STARS" ? "Stars" : "TON")}${row("sLang", "ti-language", L("Язык"), LANG === "en" ? "English" : "Русский")}</div>
     <div class="lst">${row("sMore", "ti-adjustments-horizontal", L("Дополнительно"), P.portals_connected ? L("Portals подключён") : L("Portals, комиссии"))}${st.market ? row("sTour", "ti-help-circle", L("Как пользоваться")) : ""}</div>
   </div>`;
   const on = (id, f) => document.getElementById(id)?.addEventListener("click", f);
   on("proR", () => proSheet(u.trial ? L("Сейчас всё это открыто бесплатно. Если купить раньше, оставшиеся дни не сгорят") : ""));
-  on("sGifts", () => { haptic(); go("gifts"); }); on("sInv", () => { haptic(); inviteSheet(); }); on("sTour", () => { haptic(); tour(0); }); on("sNotif", () => openSec("notif")); on("sMore", () => openSec("more"));
+  on("sInv", () => { haptic(); inviteSheet(); }); on("sTour", () => { haptic(); tour(0); }); on("sNotif", () => openSec("notif")); on("sMore", () => openSec("more"));
   on("sTg", () => { haptic(); optSheet("tglots", L("Лоты Telegram"), L("Часть лотов покупается только через кошелёк, встроенный в Telegram. Выбор действует на находки, маркет и алерты."),
     TG_WAYS().map(([k, t]) => [k, t, { "": L("Показывать любые"), plain: L("Можно купить без кошелька"), wallet: L("Только через кошелёк") }[k]]), P.tg_lots || "",
     async k => { if (await savePrefs({ tg_lots: k })) { MK.tg = null; MK.stale = true; HOT.at = 0; HOT.items = []; toast(L("Сохранено")); } render(); }); });
