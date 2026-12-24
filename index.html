@@ -1048,7 +1048,7 @@ const EN = {
   "Быстрый поиск": "Quick search",
   "В блокчейне, в Telegram не купить": "On the blockchain, can’t be bought in Telegram",
   "В звёздах": "In Stars",
-  "В карточке лота и в коллекции": "On a listing and in a collection",
+  "В карточке лота": "On a listing",
   "В ней показываются цены коллекций и новые алерты": "Used for collection prices and new alerts",
   "В это время уведомления придут беззвучно": "Notifications arrive without sound during these hours",
   "Валюта": "Currency",
@@ -1107,7 +1107,6 @@ const EN = {
   "Кто-то улучшил подарок": "Someone upgraded a gift",
   "Кто-то улучшит подарок": "Someone upgrades a gift",
   "Купит лот Portals до": "Buys a Portals listing at up to",
-  "Купить в": "Buy on",
   "Купить на одной площадке, продать на другой": "Buy on one marketplace, sell on another",
   "Купить": "Buy",
   "Куплено! Подарок уже у тебя в Portals": "Bought! The gift is now yours on Portals",
@@ -1149,6 +1148,7 @@ const EN = {
   "Не сиди в приложении": "No need to keep watching",
   "Не тратить больше за 24 часа": "Spend no more than this in 24 hours",
   "Не удалось загрузить": "Couldn’t load",
+  "Не удалось узнать продажи, поэтому выгоду не считаю.": "Couldn't load the sales, so there is no estimate.",
   "Нет доступа": "No access",
   "Нет связи с сервером": "No connection to the server",
   "Ниже самой низкой цены на выбранный процент": "Below the lowest price by a chosen percent",
@@ -1215,8 +1215,8 @@ const EN = {
   "Пригласить друга": "Invite a friend",
   "Пригласить": "Invite",
   "Примерно, после комиссий и перевода.": "Approximate, after fees and transfer.",
+  "Продаж мало, выгоду честно не посчитать.": "Too few sales for an honest estimate.",
   "Продаж мало, обычную цену не считаю": "Too few sales for a usual price",
-  "Продажа по текущему флору той же модели. Комиссии и стоимость перевода меняются в настройках.": "Based on selling at the current floor of the same model. You can change fees and transfer costs in settings.",
   "Продан": "Sold",
   "Продать в": "Sell on",
   "Продлить, когда закончатся бесплатные дни": "Keep it after the free days end",
@@ -1264,7 +1264,8 @@ const EN = {
   "Сравниваю цены с недавними продажами. Первые лоты появятся здесь сами через несколько минут.": "Comparing prices with recent sales. The first ones will appear here in a few minutes.",
   "Сразу купит новый лот Portals не дороже цены выше. Лимиты — в настройках": "Buys a new Portals listing right away if it’s within the price above. Limits are in settings",
   "Ссылка скопирована": "Link copied",
-  "Считаю по текущим ценам. Они могут измениться, прибыль не гарантирована.": "Based on current prices. They can change, and profit is not guaranteed.",
+  "Считаю по реальным продажам. Если продаж мало, не пишу. Прибыль примерная, без гарантии.": "Based on real sales. If there are few, I stay silent. The profit is approximate, not guaranteed.",
+  "Считаю по цене, за которую такие реально покупают, а не по ценникам. Прибыль примерная. Комиссии и перевод можно поменять в профиле, в «Дополнительно».": "Based on what people really pay, not on asking prices. The profit is approximate. Fees and transfer can be changed in your profile, under Advanced.",
   "Сюда попадают улучшенные подарки, которые видны в твоём профиле Telegram. Покажу, где каждый продать дороже.": "Upgraded gifts visible on your Telegram profile appear here. I'll show where each one sells for more.",
   "Такие лоты быстро разбирают. Поставь алерт, и я напишу, когда появится нужный.": "They sell quickly. Set an alert and I'll message you when the right one appears.",
   "Такие лоты уже есть, сейчас от": "Some are already listed, from",
@@ -1309,7 +1310,7 @@ const EN = {
   "дн назад": "d ago",
   "до": "up to",
   "его лотов": "its listings",
-  "за": "for",
+  "ещё перевод": "plus transfer",
   "здесь нет": "are not shown here",
   "значит, жду от": "so I'm waiting for",
   "и ниже": "or less",
@@ -1339,7 +1340,6 @@ const EN = {
   "обычно": "usually",
   "от ": "from ",
   "от": "from",
-  "перевод −": "transfer −",
   "по желанию": "optional",
   "подарок": "gift",
   "покупок": "purchases:",
@@ -1350,13 +1350,11 @@ const EN = {
   "такая же модель дешевле на": "the same model is cheaper by",
   "такой же": "the same one",
   "только что": "just now",
-  "флор": "floor",
+  "уйдёт примерно за": "would sell for about",
   "ч назад": "h ago",
   "шт": "pcs",
   "это максимум": "that's the maximum",
-  "этот фильтр": "this filter",
-  "→ получишь": "→ you get",
-  "→ продать в": "→ sell on"
+  "этот фильтр": "this filter"
 };
 const L = s => LANG === "en" ? EN[s] ?? s : s;
 document.documentElement.lang = LANG;
@@ -1630,17 +1628,19 @@ function bindChart(rows, typical) {
     dots.forEach((d, i) => d.classList.toggle("on", i === m)); svg.append(dots[m]); const p = pts[m]; out.firstChild.textContent = `${num(p.ton)} TON`; out.lastChild.textContent = `#${p.num}, ${dayOf(p.at)}`; };
   svg.onpointerdown = at; svg.onpointermove = at; svg.onpointerleave = e => { if (e.pointerType === "mouse") rest(); }; rest();
 }
-async function salesBlock(it, col) {
+// got: told every answer, the resale estimate is counted from it
+async function salesBlock(it, col, got) {
   const el = document.getElementById("sales"); if (!el) return;
-  if (!it.model) { el.innerHTML = ""; return; }
+  if (!it.model) { el.innerHTML = ""; return got({ typical: null }); }
   const head = `<div class="sec-t" style="margin-top:18px">${L("За сколько продавали")} ${esc(it.model)}</div>`;
   el.innerHTML = head + '<div class="sk" style="height:128px;border-radius:14px"></div>';
   let d; try { d = await api("/api/market/sales?" + new URLSearchParams({ title: col.title, model_name: it.model })); } catch { d = { sales: [], failed: true }; }
   if (!el.isConnected) return;
+  got(d);
   const all = d.sales || [], days = d.days || 14, ru = LANG !== "en";
   if (!all.length) {
     el.innerHTML = head + `<div class="note" style="margin:0 2px">${d.failed ? L("MRKT сейчас не отвечает, поэтому истории нет.") : ru ? `За ${days} ${plural(days, "день", "дня", "дней")} такую модель на MRKT не продавали.` : `No sales of this model on MRKT in the last ${days} days.`}</div>${d.failed ? `<button class="btn sec" id="salR">${L("Повторить")}</button>` : ""}`;
-    document.getElementById("salR")?.addEventListener("click", () => { haptic(); salesBlock(it, col); }); return;
+    document.getElementById("salR")?.addEventListener("click", () => { haptic(); got(null); salesBlock(it, col, got); }); return;
   }
   const row = s => `<a class="sal ${s.odd ? "odd" : ""}" href="https://t.me/nft/${esc(s.slug || "")}" data-slug="${esc(s.slug || "")}"><span>#${s.num}<small>${[s.backdrop && esc(s.backdrop), ago(s.at)].filter(Boolean).join(", ")}</small></span><b>${num(s.ton)} TON</b></a>`;
   const odd = all.some(s => s.odd), draw = n => {
@@ -2181,7 +2181,7 @@ function cmpHtml(any) {
   return `<div class="cmp">${Object.entries(c).map(([v, x]) => `<button data-v="${v}" class="${v === best && vals.length > 1 ? "best" : ""} ${MK.v === v ? "sel" : ""}">
       <small>${vdot(v)}${x.name}${v === best && vals.length > 1 ? '<i class="ti ti-circle-check-filled" style="margin-left:auto;font-size:14px"></i>' : ""}</small><b>${x.ton != null ? money(x.ton, "TON") : '<span style="color:var(--dim)">—</span>'}</b></button>`).join("")}</div>
     <div class="spread"><span>${L("Флор")}${any ? L(" фильтра") : ""}${spread >= 1 ? `, ${L("разница")} <b>${num(spread.toFixed(1))}%</b>` : ""}</span>
-      ${c.telegram?.count ? `<span style="margin-left:auto">${num(c.telegram.count)} ${L("лотов в Telegram")}</span>` : ""}</div>${MK.f.model ? arbHtml(c) : ""}`;
+      ${c.telegram?.count ? `<span style="margin-left:auto">${num(c.telegram.count)} ${L("лотов в Telegram")}</span>` : ""}</div>`;
 }
 function marketCard(it, i) {
   return `<div class="card" data-id="${esc(it.id)}">
@@ -2270,7 +2270,7 @@ function itemSheet(it, dir = 0) {
     if (r.alive) {
       okAt = Date.now();
       if ((r.ton != null || r.stars != null) && setPrice(it, r.ton ?? null, r.stars)) {
-        drawPrice(it);
+        drawPrice(it); drawProfit();
         if (here()) { label(); document.getElementById("lotP").innerHTML = bestMoney(it); const s = document.getElementById("lotS"); if (s && it.stars) s.innerHTML = money(it.stars, "STARS"); }
         return false;
       }
@@ -2299,7 +2299,13 @@ function itemSheet(it, dir = 0) {
   };
   document.getElementById("copyL").onclick = async () => {
     haptic(); try { await navigator.clipboard.writeText(url); toast(L("Ссылка скопирована")); } catch { toast(url); } };
-  salesBlock(it, col);
+  // the estimate needs both: prices on the venues and what people really paid
+  let cmpNow = null, sold14 = null;
+  const drawProfit = () => { const pe = document.getElementById("profit"); if (!pe || !here() || !S.prefs?.profit_calc || it.ton == null) return;
+    pe.innerHTML = cmpNow === false ? "" : !cmpNow || !sold14 ? `<div class="sec-t" style="margin-top:18px">${L("Выгода при перепродаже")}</div><div class="sk" style="height:120px;border-radius:14px"></div>`
+      : profitHtml(sold14.typical ? resaleRows(it.venue, it.ton, cmpNow, sold14.typical) : [], sold14); };
+  drawProfit();
+  salesBlock(it, col, d => { sold14 = d; drawProfit(); });
   const at0 = col === MK.col && MK.attrs || { models: [], backdrops: [] };
   const model = at0.models.find(x => x.id === it.model_id || x.name === it.model) || (it.model_id ? { id: it.model_id, name: it.model } : (it.model ? { id: null, name: it.model } : null));
   (async () => {
@@ -2323,9 +2329,8 @@ function itemSheet(it, dir = 0) {
             return toast(L("Цена изменилась, проверь её и нажми ещё раз"), "err"); }
         }
         if (v === "portals" && S.prefs?.portals_connected && lot) buyPortals({ ...lot, title: it.title }, b); else openLink(b.dataset.buy); });
-      const pe = document.getElementById("profit");
-      if (pe && S.prefs?.profit_calc && it.ton != null) pe.innerHTML = profitHtml(resaleRows(it.venue, it.ton, c), it.venue);
-    } catch { if (el()) el().innerHTML = ""; }
+      cmpNow = c; drawProfit();
+    } catch { if (el() && here()) { el().innerHTML = ""; cmpNow = false; drawProfit(); } }
   })();
   document.querySelectorAll(".qa-b").forEach(b => b.onclick = () => busy(b, async () => {
     haptic();
@@ -2408,31 +2413,23 @@ function moveCost(from, to, rate) {
   return stars / rate;
 }
 const keepOf = v => { const P = S.prefs || {}; return 1 - ({ telegram: P.tg_fee_ton ?? 10, portals: P.fee_portals ?? 5, mrkt: P.fee_mrkt ?? 2 }[v] || 0) / 100; };
-function resaleRows(buyVenue, buyPrice, cmp) {
+// The gift goes for the cheapest price on the venue, but never above what people really pay for the model.
+function resaleRows(buyVenue, buyPrice, cmp, typical) {
   const rate = stars2ton(cmp);
   return Object.entries(cmp || {}).filter(([, x]) => x.ton != null).map(([v, x]) => {
-    const gross = x.ton * keepOf(v), cost = moveCost(buyVenue, v, rate), net = gross - buyPrice - cost;
-    return { v, floor: x.ton, gross, cost, net, pct: buyPrice ? net / buyPrice * 100 : 0 };
+    const real = Math.min(x.ton, typical), gross = real * keepOf(v), cost = moveCost(buyVenue, v, rate), net = gross - buyPrice - cost;
+    return { v, real, gross, cost, net, pct: buyPrice ? net / buyPrice * 100 : 0 };
   }).sort((a, b) => b.net - a.net);
 }
 const sgn = n => (n >= 0 ? "+" : "−") + num(Math.abs(n).toFixed(2));
-function profitHtml(rows, buyVenue) {
-  if (!rows.length) return "";
-  return `<div class="sec-t" style="margin-top:14px">${L("Выгода при перепродаже")}</div><div class="rows profit">${rows.map((r, i) => `
+function profitHtml(rows, sales) {
+  const head = `<div class="sec-t" style="margin-top:18px">${L("Выгода при перепродаже")}</div>`;
+  if (!rows.length) return `${head}<div class="note" style="margin:0 2px 6px">${sales.failed ? L("Не удалось узнать продажи, поэтому выгоду не считаю.") : sales.typical ? L("Сейчас такую модель никто не продаёт, сравнить не с чем.") : L("Продаж мало, выгоду честно не посчитать.")}</div>`;
+  return `${head}<div class="rows profit">${rows.map((r, i) => `
     <div class="row" style="cursor:default"><div class="g"><div class="t" style="display:flex;align-items:center;gap:6px">${vdot(r.v)}${L("Продать в")} ${VEN[r.v].name}${i === 0 && r.net > 0 ? ` <span class="kind-badge" style="margin:0;background:rgba(47,210,122,.15);color:var(--green)">${L("лучше всего")}</span>` : ""}</div>
-      <div class="m">${L("флор")} ${num(r.floor)} ${L("→ получишь")} ${num(r.gross.toFixed(2))} (${L("комиссия")} ${num(((1 - keepOf(r.v)) * 100).toFixed(1))}%)${r.cost ? ` · ${L("перевод −")}${num(r.cost.toFixed(2))}` : ""}</div></div>
-      <div class="pnl ${r.net >= 0 ? "up" : "down"}"><b>${sgn(r.net)}</b><small>${r.pct >= 0 ? "+" : ""}${num(r.pct.toFixed(1))}%</small></div></div>`).join("")}</div>
-    <div class="note" style="text-align:left;margin-top:6px">${L("Продажа по текущему флору той же модели. Комиссии и стоимость перевода меняются в настройках.")}</div>`;
-}
-function arbHtml(c) {
-  if (!S.prefs?.profit_calc || !c) return "";
-  const vals = Object.entries(c).filter(([, x]) => x.ton != null);
-  if (vals.length < 2) return "";
-  const [buyV, buyX] = vals.reduce((a, b) => (b[1].ton < a[1].ton ? b : a));
-  const best = resaleRows(buyV, buyX.ton, c).filter(r => r.v !== buyV)[0];
-  if (!best || best.net <= 0) return "";
-  return `<div class="arb ${best.net > 0 ? "up" : ""}"><i class="ti ti-arrows-exchange"></i><span>${L("Купить в")} <b>${VEN[buyV].name}</b> ${L("за")} ${num(buyX.ton)} ${L("→ продать в")} <b>${VEN[best.v].name}</b></span>
-    <b class="pnl-inline">${sgn(best.net)} TON</b></div>`;
+      <div class="m">${L("уйдёт примерно за")} ${num(r.real)}, ${L("получишь")} ${num(r.gross.toFixed(2))} (${L("комиссия")} ${num(((1 - keepOf(r.v)) * 100).toFixed(1))}%${r.cost ? `, ${L("ещё перевод")} ${num(r.cost.toFixed(2))}` : ""})</div></div>
+      <div class="pnl ${r.net >= 0 ? "up" : "down"}"><b>${sgn(r.net)}</b><small>${r.pct >= 0 ? "+" : "−"}${num(Math.abs(r.pct).toFixed(1))}%</small></div></div>`).join("")}</div>
+    <div class="note" style="text-align:left;margin-top:8px">${L("Считаю по цене, за которую такие реально покупают, а не по ценникам. Прибыль примерная. Комиссии и перевод можно поменять в профиле, в «Дополнительно».")}</div>`;
 }
 
 // ---------- 🔔 alerts ----------
@@ -2464,8 +2461,8 @@ function rulePhrase(a) {
   if (a.kind === "change") return ru ? `Напишу, когда самая низкая цена на ${what} вырастет или упадёт на ${pct}. Слежу: ${where}.` : `I'll message you when the lowest price of ${what} goes up or down by ${pct}. Watching ${where}.`;
   if (a.kind === "upgrade") return ru ? `Напишу, когда кто-то улучшит ${what}. Пришлю номер подарка и владельца, если он виден.` : `I'll message you when someone upgrades ${what}, with the gift number and the owner if visible.`;
   const min = [a.pct && pct, a.price && sum].filter(Boolean).join(ru ? " и " : " and ");
-  return ru ? `Напишу, когда ${what} можно купить дешевле, чем продают на другой площадке, и после комиссий останется от ${min}. Где искать: ${where}.`
-    : `I'll message you when ${what} can be bought for less than it sells for elsewhere, leaving at least ${min} after fees. Buying on ${where}.`;
+  return ru ? `Напишу, когда ${what} можно купить дешевле, чем такие реально покупают на другой площадке, и после комиссий останется от ${min}. Где искать: ${where}.`
+    : `I'll message you when ${what} can be bought for less than people really pay elsewhere, leaving at least ${min} after fees. Buying on ${where}.`;
 }
 // the same in a few words, for the list
 function ruleShort(a) {
@@ -2621,7 +2618,7 @@ function alertSheet(pre) {
       : k === "upgrade" ? "" : `<div class="lbl" style="margin-top:14px">${lbl}</div>
         <div class="seg" id="pcts">${pcts.map(p => `<button data-p="${p}" class="${st.pct === p ? "on" : ""}">${p}%</button>`).join("")}</div>`}
       ${k === "upgrade" || k === "resale" ? "" : `<div class="anow" id="anow"></div>`}
-      ${k === "resale" ? `<div class="anow">${L("Считаю по текущим ценам. Они могут измениться, прибыль не гарантирована.")}</div>` : ""}
+      ${k === "resale" ? `<div class="anow">${L("Считаю по реальным продажам. Если продаж мало, не пишу. Прибыль примерная, без гарантии.")}</div>` : ""}
       ${st.ask === "cheap" && st.cur === "STARS" ? `<div class="anow">${L("За звёзды продают только в Telegram, на Portals и MRKT цены в TON")}</div>` : ""}
       <button class="amore ${st.more ? "on" : ""}" id="amore" aria-expanded="${st.more}"><b>${L("Уточнить")}</b><small>${extra.length ? esc(extra.join(", ")) : L("модель, фон, узор, площадки")}</small><i class="ti ti-chevron-down"></i></button>
       ${st.more ? `<div class="amb">${["model", "backdrop", "pattern"].map(f => `<button class="frow" data-pick="${f}"><small>${{ model: L("Модель"), backdrop: L("Фон"), pattern: L("Узор") }[f]}</small>
@@ -2767,7 +2764,7 @@ async function renderSec(app, sec) {
     <div class="rows" id="ptl"><div class="sk" style="height:76px;margin:10px"></div></div>
     <div class="sec-t">${L("Комиссии для расчёта перепродажи")}</div>
     <div class="rows">
-      ${tog("profit_calc", "", "", L("Показывать расчёт перепродажи"), L("В карточке лота и в коллекции"))}
+      ${tog("profit_calc", "", "", L("Показывать расчёт перепродажи"), L("В карточке лота"))}
       <div class="set-row"><div class="g"><div class="t">Telegram</div><div class="m">${L("С продажи, за TON и за Stars")}</div></div><b>${num(prefs.tg_fee_ton ?? 10)}% / ${num(prefs.tg_fee_stars ?? 20)}%</b></div>
       ${numRow("fee_portals", "", "", "Portals", L("С продажи"), "%")}
       ${numRow("fee_mrkt", "", "", "MRKT", L("С продажи"), "%")}
