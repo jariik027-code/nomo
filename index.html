@@ -224,8 +224,8 @@ input { font: inherit; color: var(--text); }
 .glink .q, .where .q { height: 34px; padding: 0 14px; border-radius: 17px; background: #fff; color: #120f30; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
 .glink .q { background: var(--s3); color: #fff; padding: 0 10px; }
 .where .q .ti { font-size: 15px; color: var(--blue); }
-.wr { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); }
-.wv { flex: 1; display: flex; align-items: center; gap: 7px; font-size: 14px; }
+.wr { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 14px; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); }
+.wv { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; font-size: 14px; }
 .wv b { font-weight: 700; }
 .wv em { white-space: nowrap; font-style: normal; font-size: 11px; font-weight: 700; color: var(--green); background: rgba(62,224,143,.12); padding: 3px 7px; border-radius: 8px; }
 .wp { white-space: nowrap; font-weight: 800; font-size: 14px; display: flex; flex-direction: column; align-items: flex-end; }
@@ -866,6 +866,10 @@ body.lock { overflow: hidden; }
 @keyframes born { from { opacity: 0; transform: scale(.9); } }
 .card.ping .tag { animation: ping .9s ease; }
 @keyframes ping { 30% { background: #fff; color: #000; } }
+.walln { display: flex; align-items: flex-start; gap: 10px; margin: 14px 2px 12px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.walln .ti { font-size: 19px; color: #fff; }
+.walln b { display: block; font-size: 14px; font-weight: 600; color: #fff; }
+.ww { font-size: 13px; margin-right: 4px; vertical-align: -1px; }
 .soldn { display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--red); font-weight: 600; font-size: 14px; margin: 14px 0 12px; }
 .toast { background: #2c2c2e; border-color: rgba(255,255,255,.08); }
 .btn:disabled { opacity: .55; }
@@ -902,6 +906,16 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch { retu
 const tgLang = (tg?.initDataUnsafe?.user?.language_code || navigator.language || "ru").slice(0, 2).toLowerCase();
 const LANG = ["ru", "en"].includes(store.get("nomo_lang")) ? store.get("nomo_lang") : RU_CODES.includes(tgLang) ? "ru" : "en";
 const EN = {
+  "Без кошелька": "No wallet",
+  "С кошельком": "Wallet only",
+  "Из Telegram показаны только лоты без кошелька.": "Telegram lots that need the wallet are hidden.",
+  "Из Telegram показаны только лоты с кошельком.": "Only Telegram lots sold through the wallet are shown.",
+  "Нужен кошелёк Telegram": "Telegram wallet needed",
+  "Если его нет, в Telegram вместо «Купить» будет «ОК»": "Without it, Telegram shows “OK” instead of “Buy”",
+  "Общие": "General",
+  "Язык, валюта, лоты Telegram": "Language, currency, Telegram lots",
+  "Лоты Telegram": "Telegram lots",
+  "Часть лотов покупается только через кошелёк, встроенный в Telegram. Выбор действует на маркет и алерты.": "Some lots can only be bought through the wallet built into Telegram. This applies to the market and alerts.",
   "обновлено только что": "updated just now",
   "обновлено меньше минуты назад": "updated less than a minute ago",
   "обновлено": "updated",
@@ -1115,7 +1129,6 @@ const EN = {
   "Публикация": "Publish to",
   "Расчёт выгоды": "Profit calculation",
   "Редкие": "Rare",
-  "Русский или English": "Russian or English",
   "Сбросить": "Reset",
   "Свободные": "Not listed",
   "Свой алерт на такие же": "Custom alert for similar gifts",
@@ -1178,7 +1191,6 @@ const EN = {
   "Что-то пошло не так": "Something went wrong",
   "Чтобы публиковать посты, добавь @": "To publish posts, add @",
   "Язык": "Language",
-  "Язык и валюта": "Language and currency",
   "автопокупка": "auto-buy",
   "админом в свой канал": "as an admin of your channel",
   "админом с правом публикации и редактирования — он подключится сам": "as an admin who can post and edit messages: it connects by itself",
@@ -1672,11 +1684,15 @@ function bindMarketBody(app) {
 }
 function openCollection(c, f) {
   MK.col = c; MK.attrs = null; MK.f = f || { model: null, backdrop: null, pattern: null }; MK.items = []; MK.next = ""; MK.cmp = null; MK.v = "all";
-  MK.pmin = ""; MK.pmax = ""; MK.skipped = []; MK.err = ""; MK.locked = 0; if (MK.sort === "deal") MK.sort = "price";
+  MK.pmin = ""; MK.pmax = ""; MK.skipped = []; MK.err = ""; MK.locked = 0; MK.tg = null; if (MK.sort === "deal") MK.sort = "price";
   window.scrollTo({ top: 0 });
 }
+// Telegram lots to show: "" all | "plain" without the built-in wallet | "wallet" only through it. MK.tg is the choice for the open list, null = the setting.
+const tgWay = () => MK.tg ?? S.prefs?.tg_lots ?? "";
+const TG_WAYS = () => [["", L("Все")], ["plain", L("Без кошелька")], ["wallet", L("С кошельком")]];
 function filterParams() {
   const p = new URLSearchParams({ gift_id: MK.col.id, title: MK.col.title });
+  if (MK.tg != null || S.prefs) p.set("tg", tgWay() || "all");
   for (const k of ["model", "backdrop", "pattern"]) if (MK.f[k]) { if (MK.f[k].id != null) p.set(k, MK.f[k].id); p.set(k + "_name", MK.f[k].name); }
   return p;
 }
@@ -1700,10 +1716,15 @@ async function loadListings(more = false) {
   MK.items = more ? MK.items.concat(d.items) : d.items; MK.next = d.next || ""; MK.counts = d.counts;
   MK.skipped = d.skipped || []; MK.err = d.error || ""; MK.locked = d.locked || 0;
 }
-async function loadCompare() { try { MK.cmp = await api("/api/market/compare?" + filterParams()); } catch { MK.cmp = null; } }
+async function loadCompare() {
+  const q = String(filterParams()); let c = null;
+  try { c = await api("/api/market/compare?" + q); } catch {}
+  if (MK.col && q === String(filterParams())) MK.cmp = c; // an answer to an old filter is dropped
+}
 async function renderCollection(app, fresh) {
   const c = MK.col;
-  if (!MK.attrs || fresh) {
+  if (!MK.attrs || fresh || MK.stale) {
+    MK.stale = false;
     app.innerHTML = `<div class="wrap enter"><div class="back"><button class="round" id="bk"><i class="ti ti-chevron-left"></i></button><h1>${esc(c.title)}</h1></div>
       <div class="sk" style="height:62px;margin-bottom:12px"></div><div class="sk" style="height:40px;margin-bottom:12px"></div>${skGrid(4)}</div>`;
     document.getElementById("bk").onclick = () => { MK.col = null; MK.enter = "enter-b"; render(); };
@@ -1721,7 +1742,7 @@ async function renderCollection(app, fresh) {
   };
   const sorts = { price: L("Дешевле"), date: L("Новые"), num: L("Номер"), deal: L("Ниже флора") };
   const venues = ["all", "telegram", "portals", "mrkt"].filter(v => !(MK.sort === "deal" && v === "portals"));
-  const dirty = any || MK.v !== "all" || MK.sort !== "price" || MK.pmin || MK.pmax;
+  const dirty = any || MK.v !== "all" || MK.sort !== "price" || MK.pmin || MK.pmax || MK.tg != null;
   const skippedNote = MK.skipped.length ? `${MK.skipped.map(v => VEN[v]?.name || v).join(", ")} ${MK.sort === "date" ? L("не умеет сортировать по дате") : L("сейчас недоступен")}, ${MK.skipped.length > 1 ? L("их лотов") : L("его лотов")} ${L("здесь нет")}` : "";
   app.innerHTML = `<div class="wrap">
     <div class="back"><button class="round press" id="bk"><i class="ti ti-chevron-left"></i></button><h1>${esc(c.title)}</h1>
@@ -1729,6 +1750,7 @@ async function renderCollection(app, fresh) {
     <div id="cmpb">${cmpHtml(any)}</div>
     <div class="srt" id="srt">${Object.entries(sorts).map(([k, v]) => `<button data-s="${k}" class="${MK.sort === k ? "on" : ""}">${k === "deal" ? '<i class="ti ti-discount-2"></i>' : ""}${v}</button>`).join("")}</div>
     <div class="vchips" id="vch">${venues.map(v => `<button data-v="${v}" class="${MK.v === v ? "on" : ""}">${v === "all" ? L("Все") : vdot(v) + VEN[v].name}</button>`).join("")}</div>
+    ${MK.v === "telegram" ? `<div class="seg pills" id="tgw">${TG_WAYS().map(([k, t]) => `<button data-w="${k}" class="${tgWay() === k ? "on" : ""}">${t}</button>`).join("")}</div>` : ""}
     <div class="filters">${fb("model", L("Модель"), "ti-box")}${fb("backdrop", L("Фон"), "ti-palette")}${fb("pattern", L("Узор"), "ti-sparkles")}</div>
     <div class="prange"><span class="pl">${L("Цена, TON")}</span>
       <label><input id="pmin" inputmode="decimal" placeholder="${L("от")}" value="${esc(MK.pmin)}" autocomplete="off"></label><span class="pd"></span>
@@ -1736,6 +1758,7 @@ async function renderCollection(app, fresh) {
       ${dirty ? `<button class="reset press" id="reset"><i class="ti ti-rotate"></i>${L("Сбросить")}</button>` : ""}</div>
     <div class="live" id="live"><i></i><span></span></div>
     ${MK.sort === "deal" ? `<div class="note">${L("Лоты дешевле флора своей модели на Portals. Это выборка из самых дешёвых лотов, без подгрузки.")}</div>` : ""}
+    ${MK.v === "all" && tgWay() ? `<div class="note">${tgWay() === "plain" ? L("Из Telegram показаны только лоты без кошелька.") : L("Из Telegram показаны только лоты с кошельком.")}</div>` : ""}
     ${skippedNote ? `<div class="note">${skippedNote}</div>` : ""}
     ${MK.err ? `<div class="note warn">${esc(MK.err)}</div>` : ""}
     ${MK.items.length ? `<div class="grid g3">${MK.items.map((it, i) => marketCard(it, i)).join("")}</div>` : emptyBox("🫙", L("Лотов нет"), L("Под этот фильтр сейчас ничего не продаётся. Поставь алерт — я сообщу, когда появится."))}
@@ -1753,8 +1776,10 @@ async function renderCollection(app, fresh) {
       const key = id === "pmin" ? "pmin" : "pmax"; if (MK[key] === inp.value) return; MK[key] = inp.value; refreshCollection(app, false, true); }, 600); };
     inp.onkeydown = e => { if (e.key === "Enter") inp.blur(); };
   }
-  document.getElementById("reset")?.addEventListener("click", () => { haptic(); MK.f = { model: null, backdrop: null, pattern: null }; MK.v = "all"; MK.sort = "price"; MK.pmin = ""; MK.pmax = ""; refreshCollection(app); });
+  document.getElementById("reset")?.addEventListener("click", () => { haptic(); MK.f = { model: null, backdrop: null, pattern: null }; MK.v = "all"; MK.sort = "price"; MK.pmin = ""; MK.pmax = ""; MK.tg = null; refreshCollection(app); });
   document.getElementById("vch").onclick = e => { const b = e.target.closest("button"); if (b) pickVenue(b.dataset.v); };
+  document.getElementById("tgw")?.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.dataset.w === tgWay()) return; haptic();
+    MK.tg = b.dataset.w; document.querySelectorAll("#tgw button").forEach(x => x.classList.toggle("on", x === b)); refreshCollection(app); });
   document.getElementById("cmpb").onclick = e => { const b = e.target.closest(".cmp [data-v]"); if (b) pickVenue(MK.v === b.dataset.v ? "all" : b.dataset.v); };
   app.querySelectorAll(".fbtn").forEach(b => b.onclick = e => {
     haptic();
@@ -1974,7 +1999,7 @@ function itemSheet(it, dir = 0) {
       ${kv(L("Узор"), `${esc(it.pattern || "—")} ${rarHtml(it.pattern_rarity)}`)}
       ${kv(L("Площадка"), `${vdot(it.venue)}${VEN[it.venue]?.name || "Telegram"}`)}
     </div>
-    <div id="lotSt"></div>
+    <div id="lotSt">${it.wallet ? `<div class="walln"><i class="ti ti-wallet"></i><span><b>${L("Нужен кошелёк Telegram")}</b>${L("Если его нет, в Telegram вместо «Купить» будет «ОК»")}</span></div>` : ""}</div>
     <div class="btns two"><button class="btn sec" id="copyL"><i class="ti ti-copy"></i>${L("Скопировать")}</button>
       <button class="btn" id="buy">${L("Купить")}<span class="in">${bestMoney(it)}</span></button></div>
     <div id="where"><div class="sk" style="height:120px;margin-top:14px"></div></div>
@@ -2036,6 +2061,7 @@ function itemSheet(it, dir = 0) {
   const col = MK.col || { id: it.gift_id, title: it.title };
   (async () => {
     const q = new URLSearchParams({ gift_id: col.id, title: col.title, lots: "1" });
+    if (MK.tg != null || S.prefs) q.set("tg", tgWay() || "all");
     if (model) { if (model.id != null) q.set("model", model.id); q.set("model_name", model.name); }
     const el = () => document.getElementById("where");
     try {
@@ -2125,7 +2151,7 @@ function whereHtml(it, c, model) {
     ${cheaper ? `<div class="save"><i class="ti ti-discount-check"></i><span>${L("На")} <b>${VEN[best[0]].name}</b> ${L("такая же модель дешевле на")} <b>${num(mine - best[1].lot.ton)} TON</b></span></div>` : ""}
     <div class="rows where">${rows.map(([v, x], i) => `<div class="wr">
       <span class="wv">${vdot(v)}<b>${VEN[v].name}</b>${i === 0 ? `<em>${L("дешевле всего")}</em>` : ""}</span>
-      <span class="wp">${num(x.lot.ton)} TON${x.lot.num ? `<small>#${x.lot.num}</small>` : ""}</span>
+      <span class="wp">${num(x.lot.ton)} TON${x.lot.num ? `<small>${x.lot.wallet ? `<i class="ti ti-wallet ww" title="${L("Нужен кошелёк Telegram")}" aria-label="${L("Нужен кошелёк Telegram")}"></i>` : ""}#${x.lot.num}</small>` : ""}</span>
       <button class="q" data-v="${v}" data-buy="${esc(x.lot.link || "https://t.me/nft/" + x.lot.slug)}">${v === "portals" && S.prefs?.portals_connected ? `<i class="ti ti-bolt"></i>${L("Купить")}` : L("Купить")}</button></div>`).join("")}</div>`;
 }
 
@@ -2359,7 +2385,7 @@ async function renderSettings(app) {
     <div class="tiles">${tile("ti-tag", c.listings, l.listings, L("объявлений"))}${tile("ti-speakerphone", c.channels, l.channels, L("каналов"))}${tile("ti-bell", c.watches, l.watches, L("алертов"))}</div>
     ${u.pro && !u.trial ? "" : `<div class="pro-card"><h3>${STAR}Nomo PRO</h3>${u.trial ? `<p class="why">${L("Сейчас всё это открыто бесплатно. Если купить раньше, оставшиеся дни не сгорят")}</p>` : ""}${proList()}${proBtn("buy")}</div>`}
     <div class="stabs" id="stabs">${[["notif", L("Уведомления"), L("Лоты, тихие часы"), "ti-bell"], ["buy", "Portals", prefs.portals_connected ? L("Подключён, автопокупка") : L("Покупка в один тап"), "ti-bolt"],
-        ["profit", L("Выгода"), L("Комиссии"), "ti-calculator"], ["chan", L("Каналы"), st.channels.length ? `${st.channels.length} ${L("подключено")}` : L("Посты с подарками"), "ti-speakerphone"], ["gen", L("Язык и валюта"), L("Русский или English"), "ti-language"]].map(([k, t, d, ic], i) =>
+        ["profit", L("Выгода"), L("Комиссии"), "ti-calculator"], ["chan", L("Каналы"), st.channels.length ? `${st.channels.length} ${L("подключено")}` : L("Посты с подарками"), "ti-speakerphone"], ["gen", L("Общие"), L("Язык, валюта, лоты Telegram"), "ti-adjustments-horizontal"]].map(([k, t, d, ic], i) =>
       `<button data-sec="${k}" class="${(S.sec || "notif") === k ? "on" : ""} ${i === 4 ? "wide" : ""}"><i class="ti ${ic} big"></i><span><b>${t}</b><small>${d}</small></span><span class="go"><i class="ti ti-chevron-right"></i></span></button>`).join("")}</div>
     <section class="sgrp" data-g="notif">
     <div class="sec-t">${L("О чём сообщать в чат")}</div>
@@ -2403,6 +2429,9 @@ async function renderSettings(app) {
     <div class="sec-t">${L("Валюта по умолчанию")}</div>
     <div class="seg pills" id="defcur"><button data-c="TON" class="${u.currency === "TON" ? "on" : ""}">${TON}TON</button><button data-c="STARS" class="${u.currency === "STARS" ? "on" : ""}">${STAR}Stars</button></div>
     <div class="note">${L("Цены в сетке маркета и новые объявления будут в этой валюте")}</div>
+    <div class="sec-t">${L("Лоты Telegram")}</div>
+    <div class="seg pills" id="tglots">${TG_WAYS().map(([k, t]) => `<button data-w="${k}" class="${(prefs.tg_lots || "") === k ? "on" : ""}">${t}</button>`).join("")}</div>
+    <div class="note">${L("Часть лотов покупается только через кошелёк, встроенный в Telegram. Выбор действует на маркет и алерты.")}</div>
     </section>
     <div style="height:20px"></div>
   </div>`;
@@ -2421,6 +2450,12 @@ async function renderSettings(app) {
   document.getElementById("deflang").onclick = async e => { const b = e.target.closest("button"); if (!b || b.dataset.l === LANG) return; haptic();
     try { await api("/api/settings", { method: "POST", body: { lang: b.dataset.l } }); store.set("nomo_tab", "settings:gen"); if (!syncLang(b.dataset.l)) toast(L("Что-то пошло не так"), "err"); }
     catch (er) { fail(er); } };
+  const tl = document.getElementById("tglots");
+  tl.onclick = async e => { const b = e.target.closest("button"), was = tl.querySelector(".on"); if (!b || b === was || tl.dataset.busy) return; haptic();
+    const mark = x => tl.querySelectorAll("button").forEach(y => y.classList.toggle("on", y === x));
+    tl.dataset.busy = 1; mark(b);
+    if (await savePrefs({ tg_lots: b.dataset.w })) { MK.tg = null; MK.stale = true; toast(L("Сохранено")); } else mark(was);
+    delete tl.dataset.busy; };
   const dc = document.getElementById("defcur");
   dc.onclick = async e => { const b = e.target.closest("button"); if (!b) return; haptic(); dc.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
     try { await api("/api/settings", { method: "POST", body: { currency: b.dataset.c } }); await loadState(); } catch (er) { fail(er); } };
