@@ -971,6 +971,11 @@ body.lock { overflow: hidden; }
 .sln { display: flex; align-items: center; gap: 7px; font-size: 15.5px; } .sln b { font-weight: 650; } .sln em { font-style: normal; font-size: 12px; font-weight: 650; color: var(--green); }
 .slg { text-align: right; } .slg b { font-size: 16.5px; font-weight: 700; white-space: nowrap; } .slg small { display: none; } .slr.best .slg small { display: block; font-size: 12px; color: var(--muted); }
 .sla { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.4; color: var(--muted); } .sla i { font-style: normal; color: #ffb340; }
+/* the bot may not write */
+.pmw { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; margin: 0 0 12px; border-radius: 16px; background: var(--s1); border: 1px solid rgba(255,179,64,.35); }
+.sheet .pmw { background: #2c2c2e; } .qa + .pmw { margin-top: 10px; }
+.pmw > .ti { font-size: 22px; color: #ffb340; } .pmw p { margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); } .pmw b { display: block; font-size: 14.5px; font-weight: 650; color: #fff; }
+.pmw button { height: 36px; padding: 0 14px; border-radius: 18px; background: #fff; color: #000; font-size: 14px; font-weight: 650; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -1031,12 +1036,14 @@ const EN = {
   "Алерт на перепродажу между площадками": "Alert for reselling between marketplaces",
   "Алерт на улучшения подарков": "Alert for gift upgrades",
   "Алерт на": "Alert for",
+  "Алерт сохранён": "Alert saved",
   "Алерт удалён": "Alert deleted",
   "Алерт": "Alert",
   "Алертов пока нет": "No alerts yet",
   "Алерты на дешёвые лоты и перепродажу": "Alerts for cheap listings and resale",
   "Алерты на рост и падение цены": "Alerts for price rises and drops",
   "Алерты на улучшения": "Upgrade alerts",
+  "Алерты сохранены, но уведомления не придут, пока ты не разрешишь.": "Your alerts are saved, but you won't get notifications until you allow it.",
   "Алерты": "Alerts",
   "Баланс:": "Balance:",
   "Без звука": "Silent",
@@ -1045,6 +1052,8 @@ const EN = {
   "Бесплатный тариф: аккаунт старше 7 дней, сделка на маркете за 14 дней, баланс от 10 TON": "Free plan: account older than 7 days, a market deal in the last 14 days, balance of at least 10 TON",
   "Бледные в обычную цену не входят: подарок перепродают по кругу или у него дорогой фон.": "Faded ones don't count towards the usual price: the gift is passed around or has an expensive backdrop.",
   "Больше всего на продаже": "Most listed",
+  "Бот не может тебе писать": "The bot can't message you",
+  "Бот пока не может тебе писать": "The bot still can't message you",
   "Быстрый поиск": "Quick search",
   "В блокчейне, в Telegram не купить": "On the blockchain, can’t be bought in Telegram",
   "В звёздах": "In Stars",
@@ -1145,6 +1154,7 @@ const EN = {
   "Не больше стольких лотов": "No more listings than this",
   "Не продаётся": "Not for sale",
   "Не работает": "Not working",
+  "Не сейчас": "Not now",
   "Не сиди в приложении": "No need to keep watching",
   "Не тратить больше за 24 часа": "Spend no more than this in 24 hours",
   "Не удалось загрузить": "Couldn’t load",
@@ -1171,7 +1181,9 @@ const EN = {
   "Отключить ключ Portals? Автопокупка выключится.": "Disconnect the Portals key? Auto-buy will be turned off.",
   "Отключить": "Disconnect",
   "Открой Portals → профиль → Partner API и скопируй ключ": "Open Portals → profile → Partner API and copy the key",
+  "Открой чат с ботом и нажми «Старт», иначе уведомления могут не прийти.": "Open the bot chat and tap Start, or notifications may not arrive.",
   "Открыть Portals": "Open Portals",
+  "Открыть чат": "Open chat",
   "Открыть": "Open",
   "Официальный API Portals: покупка в один тап прямо из Nomo и автопокупка по алертам. Ключ хранится зашифрованно и не показывается никому.": "The official Portals API: one-tap purchases right from Nomo and auto-buy from alerts. The key is stored encrypted and is never shown to anyone.",
   "Оценка по самым дешёвым лотам и недавним продажам такой модели. Комиссия и перевод уже вычтены, точной цены не обещаю.": "Estimated from the cheapest listings and recent sales of this model. Fees and transfer are already taken off; the exact price isn't guaranteed.",
@@ -1215,6 +1227,7 @@ const EN = {
   "Пригласить друга": "Invite a friend",
   "Пригласить": "Invite",
   "Примерно, после комиссий и перевода.": "Approximate, after fees and transfer.",
+  "Проверь, что бот может тебе писать": "Make sure the bot can message you",
   "Продаж мало, выгоду честно не посчитать.": "Too few sales for an honest estimate.",
   "Продаж мало, обычную цену не считаю": "Too few sales for a usual price",
   "Продан": "Sold",
@@ -1224,6 +1237,7 @@ const EN = {
   "Просят дороже, чем обычно покупают": "Asking more than people usually pay",
   "Профиль": "Profile",
   "Работает": "On",
+  "Разрешить": "Allow",
   "Редкие": "Rare",
   "С Portals или MRKT в Telegram": "From Portals or MRKT to Telegram",
   "С кошельком": "Wallet only",
@@ -2336,7 +2350,7 @@ function itemSheet(it, dir = 0) {
     haptic();
     await api("/api/alerts", { method: "POST", body: { kind: "listing", gift_id: col.id, title: col.title,
       model_id: model?.id, model: model?.name, currency: "TON", venues: ["telegram", "portals", "mrkt"], price: null, pct: +b.dataset.pct } });
-    toast(L("Готово, напишу в чат")); await loadState();
+    alertSaved(b.closest(".qa")); await loadState();
   }));
   document.getElementById("same").onclick = () => {
     haptic();
@@ -2433,6 +2447,36 @@ function profitHtml(rows, sales) {
 }
 
 // ---------- 🔔 alerts ----------
+// Someone who came by a direct link to the app never pressed Start, so the bot may not be allowed to write to them.
+// Asked once per session, right after an alert is saved; a refusal leaves a line with a way to allow it later.
+const PM = { ok: tg?.initDataUnsafe?.user?.allows_write_to_pm === true, asked: false };
+const pmCan = inTelegram && !!tg.isVersionAtLeast?.("6.9") && !!tg.requestWriteAccess; // older apps cannot ask and do not tell
+const pmNeed = () => inTelegram && !PM.ok;
+const pmAsk = () => new Promise(done => { PM.asked = true; try { tg.requestWriteAccess(yes => done(PM.ok = PM.ok || !!yes)); } catch { done(PM.ok); } });
+const pmBox = () => `<div class="pmw"><i class="ti ti-bell-off"></i><p>${pmCan ? `<b>${L("Бот не может тебе писать")}</b>${L("Алерты сохранены, но уведомления не придут, пока ты не разрешишь.")}`
+  : `<b>${L("Проверь, что бот может тебе писать")}</b>${L("Открой чат с ботом и нажми «Старт», иначе уведомления могут не прийти.")}`}</p><button class="press" data-pm>${pmCan ? L("Разрешить") : L("Открыть чат")}</button></div>`;
+function pmDone() {
+  document.querySelectorAll(".pmw").forEach(x => x.remove());
+  if (document.getElementById("pmNo")) closeSheet();
+  toast(L("Готово, напишу в чат"));
+}
+document.addEventListener("click", async e => {
+  if (!e.target.closest("[data-pm]")) return;
+  haptic();
+  if (!pmCan) return openLink(`https://t.me/${S.state.bot}`);
+  await pmAsk() ? pmDone() : toast(L("Бот пока не может тебе писать"), "err");
+});
+// after an alert is saved; "near" is where the line goes when the screen stays the same
+async function alertSaved(near) {
+  if (!pmNeed()) return toast(L("Готово, напишу в чат"));
+  toast(L("Алерт сохранён"));
+  if (pmCan && !PM.asked && await pmAsk()) return pmDone();
+  PM.asked = true;
+  if (near) { if (near.isConnected && !sheet.querySelector(".pmw")) near.insertAdjacentHTML("afterend", pmBox()); return; }
+  if (S.tab === "alerts" || sheet.classList.contains("open")) return; // the alerts tab has the line itself
+  openSheet(`<div class="sheet-t">${L("Алерт сохранён")}</div>${pmBox()}<button class="btn sec" id="pmNo">${L("Не сейчас")}</button>`);
+  document.getElementById("pmNo").onclick = () => { haptic(); closeSheet(); };
+}
 const AL = { tab: "rules" };
 const LOCK = `<i class="ti ti-lock lk"></i>`;
 // what a person can ask for; "kind" is how the server calls it
@@ -2489,7 +2533,7 @@ async function renderAlerts(app) {
     <div class="srt" id="at">
       <button data-t="rules" class="${AL.tab === "rules" ? "on" : ""}">${L("Мои алерты")}${lim ? ` <span class="acnt">${rules.length}/${lim}</span>` : ""}</button>
       <button data-t="feed" class="${AL.tab === "feed" ? "on" : ""}">${L("Что приходило")}</button></div>
-    ${AL.tab === "rules" ? (rules.length ? `<div class="rows">${rules.map(a => `
+    ${AL.tab === "rules" ? (rules.length ? `${pmNeed() && (pmCan || PM.asked) ? pmBox() : ""}<div class="rows">${rules.map(a => `
         <div class="row al ${a.locked ? "locked" : ""} ${a.active ? "" : "paused"}" data-id="${a.id}">
           <div class="ic" style="background:var(--s2)">${img(a.image)}</div>
           <div class="g"><div class="t">${esc(a.title)}${a.model ? `, ${esc(a.model)}` : ""}</div>
@@ -2668,7 +2712,7 @@ function alertSheet(pre) {
         model_id: st.f.model?.id, model: st.f.model?.name, backdrop_id: st.f.backdrop?.id, backdrop: st.f.backdrop?.name,
         pattern_id: st.f.pattern?.id, pattern: st.f.pattern?.name, currency: r.currency, venues: st.venues, autobuy: st.ask === "cheap" && st.autobuy,
         price: r.price, pct: r.pct } });
-      closeSheet(); toast(L("Готово, напишу в чат")); await loadState(); AL.tab = "rules"; if (S.tab === "alerts") render();
+      closeSheet(); alertSaved(); await loadState(); AL.tab = "rules"; if (S.tab === "alerts") render();
     });
   };
   next();
