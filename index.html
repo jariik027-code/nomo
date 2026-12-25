@@ -1239,6 +1239,7 @@ const EN = {
   "Проверь, что бот может тебе писать": "Make sure the bot can message you",
   "Продаж мало, выгоду честно не посчитать.": "Too few sales for an honest estimate.",
   "Продаж мало, обычную цену не считаю": "Too few sales for a usual price",
+  "Продажа": "Sale",
   "Продан": "Sold",
   "Продать в": "Sell on",
   "Продлить, когда закончатся бесплатные дни": "Keep it after the free days end",
@@ -1630,6 +1631,8 @@ function typicalHtml(it) {
 }
 
 // ---------- real sales of the model ----------
+// sales may come from markets Nomo has no lots of
+const srcName = v => VEN[v]?.name || { getgems: "Getgems", tonnel: "Tonnel" }[v] || v;
 const dayOf = ts => new Date(ts * 1000).toLocaleDateString(LANG === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "short" });
 // one dot is one sold gift; sales that say nothing about the price stay in the list only
 function salesChart(rows, typical, w) {
@@ -1653,7 +1656,7 @@ function bindChart(rows, typical) {
   const rest = () => { dots.forEach(d => d.classList.remove("on")); out.firstChild.textContent = typical ? `${L("Обычно")} ${num(typical)} TON` : L("Продаж мало, обычную цену не считаю"); out.lastChild.textContent = L("нажми на точку"); };
   const at = e => { const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let m = null, k = 1e9;
     dots.forEach((d, i) => { const q = Math.hypot((d.cx.baseVal.value - x), (d.cy.baseVal.value - y) * .5); if (q < k) { k = q; m = i; } });
-    dots.forEach((d, i) => d.classList.toggle("on", i === m)); svg.append(dots[m]); const p = pts[m]; out.firstChild.textContent = `${num(p.ton)} TON`; out.lastChild.textContent = `#${p.num}, ${dayOf(p.at)}`; };
+    dots.forEach((d, i) => d.classList.toggle("on", i === m)); svg.append(dots[m]); const p = pts[m]; out.firstChild.textContent = `${num(p.ton)} TON`; out.lastChild.textContent = [p.num != null ? `#${p.num}` : p.venue && srcName(p.venue), dayOf(p.at)].filter(Boolean).join(", "); };
   svg.onpointerdown = at; svg.onpointermove = at; svg.onpointerleave = e => { if (e.pointerType === "mouse") rest(); }; rest();
 }
 // got: told every answer, the resale estimate is counted from it
@@ -1665,14 +1668,15 @@ async function salesBlock(it, col, got) {
   let d; try { d = await api("/api/market/sales?" + new URLSearchParams({ title: col.title, model_name: it.model })); } catch { d = { sales: [], failed: true }; }
   if (!el.isConnected) return;
   got(d);
-  const all = d.sales || [], days = d.days || 14, ru = LANG !== "en", from = (d.venues?.length ? d.venues : ["mrkt"]).filter(v => VEN[v]), where = listAnd(from.map(v => VEN[v].name));
+  const all = d.sales || [], days = d.days || 14, ru = LANG !== "en", from = (d.venues?.length ? d.venues : ["mrkt"]), where = listAnd(from.map(v => esc(srcName(v))));
   // Portals sales are noted by Nomo itself, so there may be fewer days of them than asked for
   const own = from.length === 1 && from[0] === "portals" && HOT.since > Date.now() / 1000 - days * 86400 ? dayOf(HOT.since) : "";
   if (!all.length) {
     el.innerHTML = head + `<div class="note" style="margin:0 2px">${d.failed ? L("MRKT сейчас не отвечает, поэтому истории пока нет. Продажи с Portals уже записываю: когда они наберутся, появятся здесь.") : ru ? `За ${days} ${plural(days, "день", "дня", "дней")} такую модель на MRKT не продавали.` : `No sales of this model on MRKT in the last ${days} days.`}</div>${d.failed ? `<button class="btn sec" id="salR">${L("Повторить")}</button>` : ""}`;
     document.getElementById("salR")?.addEventListener("click", () => { haptic(); got(null); salesBlock(it, col, got); }); return;
   }
-  const row = s => `<a class="sal ${s.odd ? "odd" : ""}" href="https://t.me/nft/${esc(s.slug || "")}" data-slug="${esc(s.slug || "")}"><span>#${s.num}<small>${from.length > 1 && VEN[s.venue] ? vdot(s.venue) : ""}${[s.backdrop && esc(s.backdrop), ago(s.at)].filter(Boolean).join(", ")}</small></span><b>${num(s.ton)} TON</b></a>`;
+  // some sources tell the price and the date only: such a row has nothing to open
+  const row = s => { const tag = s.slug ? "a" : "div", named = s.num != null; return `<${tag} class="sal ${s.odd ? "odd" : ""}"${s.slug ? ` href="https://t.me/nft/${esc(s.slug)}" data-slug="${esc(s.slug)}"` : ""}><span>${named ? `#${s.num}` : s.venue ? esc(srcName(s.venue)) : L("Продажа")}<small>${from.length > 1 && s.venue ? vdot(s.venue) : ""}${[s.backdrop && esc(s.backdrop), ago(s.at)].filter(Boolean).join(", ")}</small></span><b>${num(s.ton)} TON</b></${tag}>`; };
   const odd = all.some(s => s.odd), draw = n => {
     el.innerHTML = `${head}<div class="salb">${salesChart(all, d.typical, el.clientWidth - 28)}
       ${all.filter(s => !s.odd).length < 4 ? `<div class="sch-r"><b>${d.typical ? `${L("Обычно")} ${num(d.typical)} TON` : L("Продаж мало, обычную цену не считаю")}</b></div>` : ""}
@@ -1680,7 +1684,7 @@ async function salesBlock(it, col, got) {
       <div class="note" style="margin:8px 2px 0">${ru ? `Продажи на ${where} ${own ? `с ${own}, раньше я их не записывал` : `за ${days} ${plural(days, "день", "дня", "дней")}`}.` : `Sales on ${where} ${own ? `since ${own}, when I started recording them` : `in the last ${days} days`}.`}${odd ? ` ${L("Бледные в обычную цену не входят: подарок перепродают по кругу или у него дорогой фон.")}` : ""}</div>`;
     bindChart(all, d.typical);
     document.getElementById("salM")?.addEventListener("click", () => { haptic(); draw(all.length); });
-    el.querySelectorAll(".sal").forEach(a => a.onclick = e => { e.preventDefault(); if (a.dataset.slug) { haptic(); openNft(a.dataset.slug); } });
+    el.querySelectorAll("a.sal").forEach(a => a.onclick = e => { e.preventDefault(); if (a.dataset.slug) { haptic(); openNft(a.dataset.slug); } });
   };
   draw(4);
 }
