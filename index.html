@@ -976,6 +976,13 @@ body.lock { overflow: hidden; }
 .sheet .pmw { background: #2c2c2e; } .qa + .pmw { margin-top: 10px; }
 .pmw > .ti { font-size: 22px; color: #ffb340; } .pmw p { margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); } .pmw b { display: block; font-size: 14.5px; font-weight: 650; color: #fff; }
 .pmw button { height: 36px; padding: 0 14px; border-radius: 18px; background: #fff; color: #000; font-size: 14px; font-weight: 650; white-space: nowrap; }
+@supports (overflow: clip) { body:not(.lock) { overflow-x: clip; } } /* hidden still lets the page be moved sideways */
+/* a venue without a price; narrow windows of Telegram Desktop */
+.cmp button b .nolot { font-size: 12.5px; font-weight: 600; line-height: 1.5; color: var(--muted); }
+@media (max-width: 374px) { .srt button { padding: 0 5px; font-size: 12px; } .hsw { font-size: 13px; } .hp { flex-wrap: wrap; row-gap: 0; } .hot .hp .hu { margin-left: 0; } }
+@media (max-width: 339px) { .srt button { padding: 0 3px; font-size: 11px; } .srt button .ti { display: none; } }
+.toolbar .search { min-width: 0; } .toolbar .search input { min-width: 0; }
+.sal small .vdot, .sal small > i { margin-right: 5px; }
 </style>
 </head>
 <body>
@@ -1013,7 +1020,8 @@ const EN = {
   " фильтра": " for this filter",
   " шт": " pcs",
   ", владелец ": ", owner ",
-  "MRKT сейчас не отвечает, поэтому истории нет.": "MRKT isn't responding, so there is no history right now.",
+  "MRKT сейчас не отвечает": "MRKT isn't responding",
+  "MRKT сейчас не отвечает, поэтому истории пока нет. Продажи с Portals уже записываю: когда они наберутся, появятся здесь.": "MRKT isn't responding, so there is no history yet. I'm already recording Portals sales: they'll show up here as they come in.",
   "Nomo показывает дешёвые подарки Telegram и пишет, когда появляется нужный лот": "Nomo finds cheap Telegram gifts and messages you when the right one is listed",
   "Nomo сравнивает цены на Telegram, Portals и MRKT с настоящими продажами. В «Находках» то, что стоит меньше обычного.": "Nomo compares prices on Telegram, Portals and MRKT with real sales. Finds shows what costs less than usual.",
   "PRO активирован": "PRO is active",
@@ -1092,6 +1100,7 @@ const EN = {
   "За сколько купил, TON": "What you paid, TON",
   "За сколько продавали": "What it sold for:",
   "Закрыть": "Close",
+  "Записываю их с": "Recording since",
   "Здесь будут все коллекции Telegram-маркета с фильтрами по модели, фону и узору, флоры и самые дешёвые лоты. Источник данных ещё не подключён администратором бота.": "All Telegram market collections will be here, with filters by model, backdrop and symbol, floors and the cheapest listings. The bot admin hasn’t connected the data source yet.",
   "Здесь будут твои подарки": "Your gifts will appear here",
   "Здесь дешёвые лоты": "Cheap listings live here",
@@ -1263,6 +1272,7 @@ const EN = {
   "Следить за ценой": "Watch the price",
   "Следующий лот": "Next listing",
   "Собираю дешёвые лоты": "Looking for cheap listings",
+  "Собираю продажи с Portals. Находки начнут появляться, когда по моделям наберётся достаточно продаж.": "I'm collecting sales from Portals. Finds will start to appear once there are enough sales per model.",
   "Создать алерт": "Create alert",
   "Сообщить": "When",
   "Сообщить, если появится дешевле": "Tell me if a cheaper one appears",
@@ -1343,11 +1353,12 @@ const EN = {
   "находок": "finds",
   "не важно": "any",
   "не куплено": "not bought",
+  "не отвечает": "no response",
   "не работает без PRO": "needs PRO to work",
   "не указано": "not set",
   "не умеет сортировать по дате": "can’t sort by date",
   "нет в TG": "none on TG",
-  "нет лотов": "no listings",
+  "нет лотов": "no lots",
   "обновлено меньше минуты назад": "updated less than a minute ago",
   "обновлено только что": "updated just now",
   "обновлено": "updated",
@@ -1500,7 +1511,7 @@ const emptyBox = (emoji, title, text, btn = "") => `<div class="empty"><div clas
 const skGrid = n => `<div class="grid g3">${'<div class="sk" style="aspect-ratio:.8"></div>'.repeat(n + 2)}</div>`;
 
 // ---------- finds: cheap lots over all collections ----------
-const HOT = { items: [], locked: 0, updated: null, warming: false, at: 0, v: "all", max: null, limit: 24, lq: 0, t: null, ok: true };
+const HOT = { items: [], locked: 0, updated: null, warming: false, at: 0, v: "all", max: null, limit: 24, lq: 0, t: null, ok: true, mrkt: true, sell: "", since: null };
 const HOT_MS = 45000; // the server looks for new lots this often
 const hotKey = it => `${it.venue}:${it.id}`;
 const hotOn = () => S.tab === "hot" && !document.hidden && !!document.getElementById("hotl");
@@ -1515,7 +1526,7 @@ async function loadHot() {
   if (my !== HOT.lq) return false;
   const old = new Map(HOT.items.map(x => [hotKey(x), x]));
   HOT.items = (d.items || []).map(x => { const was = old.get(hotKey(x)); return was ? Object.assign(was, x) : x; }); // an open lot keeps its object
-  Object.assign(HOT, { locked: d.locked || 0, updated: d.updated, warming: !!d.warming, at: Date.now(), ok: true });
+  Object.assign(HOT, { locked: d.locked || 0, updated: d.updated, warming: !!d.warming, at: Date.now(), ok: true, mrkt: d.mrkt !== false, sell: d.sell || "", since: d.since || null });
   return true;
 }
 const hotCard = it => `<div class="hot press" role="button" tabindex="0" data-k="${esc(hotKey(it))}">
@@ -1530,6 +1541,8 @@ function hotList() {
   if (HOT.items.length) return `<div class="hots">${HOT.items.map(hotCard).join("")}</div>
     ${HOT.locked ? `<button class="more-pro press" id="hotPro"><span>${LOCK}${L("Ещё")} ${num(HOT.locked)} ${plural(HOT.locked, L("находка"), L("находки"), L("находок"))} ${L("в PRO")}</span><i class="ti ti-chevron-right"></i></button>` : ""}
     ${!HOT.locked && HOT.items.length >= HOT.limit && HOT.limit < 72 ? `<div style="height:12px"></div><button class="btn sec" id="hotMore">${L("Показать ещё")}</button>` : ""}`;
+  // without MRKT the usual prices are only learned from what sells on Portals from now on: nothing to wait for on the screen
+  if (!HOT.mrkt) return emptyBox("⚠️", L("MRKT сейчас не отвечает"), `${L("Собираю продажи с Portals. Находки начнут появляться, когда по моделям наберётся достаточно продаж.")}${HOT.since ? ` ${L("Записываю их с")} ${dayOf(HOT.since).replace(/\.$/, "")}.` : ""}`);
   if (HOT.warming) return `<div class="hwarm"><span class="spin"></span><b>${L("Собираю дешёвые лоты")}</b><p>${L("Сравниваю цены с недавними продажами. Первые лоты появятся здесь сами через несколько минут.")}</p></div>`;
   return HOT.v !== "all" || HOT.max ? emptyBox("🔍", L("С такими условиями пусто"), L("Попробуй другую площадку или цену повыше"))
     : emptyBox("🔍", L("Сейчас ничего дешёвого нет"), L("Такие лоты быстро разбирают. Поставь алерт, и я напишу, когда появится нужный."));
@@ -1537,7 +1550,7 @@ function hotList() {
 function hotLive() {
   const el = document.getElementById("hotv"); if (!el) return;
   const at = HOT.updated ? HOT.updated * 1000 : HOT.at, s = (Date.now() - at) / 1000, stale = !HOT.ok || s > 300;
-  el.classList.toggle("off", stale); el.hidden = HOT.warming && !HOT.items.length;
+  el.classList.toggle("off", stale); el.hidden = (HOT.warming || !HOT.mrkt) && !HOT.items.length;
   el.lastElementChild.textContent = s < 60 ? L("обновлено только что") : `${L("обновлено")} ${ago(at / 1000)}`;
 }
 function drawHot() {
@@ -1608,10 +1621,11 @@ async function renderHot(app) {
 function typicalHtml(it) {
   if (!it.typical || it.ton == null) return "";
   const n = it.sales, ru = LANG !== "en", cheap = Math.round((1 - it.ton / it.typical) * 100);
-  const by = n ? (ru ? ` Посчитано по ${n} ${plural(n, "подарку", "подаркам", "подаркам")}, проданным на MRKT.` : ` Based on ${n} ${plural(n, "gift", "", "gifts")} sold on MRKT.`) : "";
+  const by = n ? (ru ? ` Посчитано по ${n} ${plural(n, "недавно проданному подарку", "недавно проданным подаркам", "недавно проданным подаркам")}.` : ` Based on ${n} recently sold ${plural(n, "gift", "", "gifts")}.`) : "";
+  const at = VEN[HOT.sell]?.name;
   const net = it.net == null ? "" : it.net > 0
-    ? (ru ? ` Если продать там по такой цене, после комиссий останется примерно ${num(it.net.toFixed(2))} TON. Это расчёт, а не гарантия.` : ` Selling there at that price would leave about ${num(it.net.toFixed(2))} TON after fees. This is an estimate, not a guarantee.`)
-    : (ru ? " Перепродажа по такой цене не окупит комиссии." : " Reselling at that price would not cover the fees.");
+    ? (ru ? ` Если продать${at ? ` на ${at}` : ""} по такой цене, после комиссий останется примерно ${num(it.net.toFixed(2))} TON. Это расчёт, а не гарантия.` : ` Selling${at ? ` on ${at}` : ""} at that price would leave about ${num(it.net.toFixed(2))} TON after fees. This is an estimate, not a guarantee.`)
+    : (ru ? ` Перепродажа${at ? ` на ${at}` : ""} по такой цене не окупит комиссии.` : ` Reselling${at ? ` on ${at}` : ""} at that price would not cover the fees.`);
   return `<div class="typ"><b>${ru ? `Обычно продают за ${num(it.typical)} TON` : `Usually sells for ${num(it.typical)} TON`}${cheap > 0 ? `<em>−${cheap}%</em>` : ""}</b><p>${(by + net).trim()}</p></div>`;
 }
 
@@ -1651,17 +1665,19 @@ async function salesBlock(it, col, got) {
   let d; try { d = await api("/api/market/sales?" + new URLSearchParams({ title: col.title, model_name: it.model })); } catch { d = { sales: [], failed: true }; }
   if (!el.isConnected) return;
   got(d);
-  const all = d.sales || [], days = d.days || 14, ru = LANG !== "en";
+  const all = d.sales || [], days = d.days || 14, ru = LANG !== "en", from = (d.venues?.length ? d.venues : ["mrkt"]).filter(v => VEN[v]), where = listAnd(from.map(v => VEN[v].name));
+  // Portals sales are noted by Nomo itself, so there may be fewer days of them than asked for
+  const own = from.length === 1 && from[0] === "portals" && HOT.since > Date.now() / 1000 - days * 86400 ? dayOf(HOT.since) : "";
   if (!all.length) {
-    el.innerHTML = head + `<div class="note" style="margin:0 2px">${d.failed ? L("MRKT сейчас не отвечает, поэтому истории нет.") : ru ? `За ${days} ${plural(days, "день", "дня", "дней")} такую модель на MRKT не продавали.` : `No sales of this model on MRKT in the last ${days} days.`}</div>${d.failed ? `<button class="btn sec" id="salR">${L("Повторить")}</button>` : ""}`;
+    el.innerHTML = head + `<div class="note" style="margin:0 2px">${d.failed ? L("MRKT сейчас не отвечает, поэтому истории пока нет. Продажи с Portals уже записываю: когда они наберутся, появятся здесь.") : ru ? `За ${days} ${plural(days, "день", "дня", "дней")} такую модель на MRKT не продавали.` : `No sales of this model on MRKT in the last ${days} days.`}</div>${d.failed ? `<button class="btn sec" id="salR">${L("Повторить")}</button>` : ""}`;
     document.getElementById("salR")?.addEventListener("click", () => { haptic(); got(null); salesBlock(it, col, got); }); return;
   }
-  const row = s => `<a class="sal ${s.odd ? "odd" : ""}" href="https://t.me/nft/${esc(s.slug || "")}" data-slug="${esc(s.slug || "")}"><span>#${s.num}<small>${[s.backdrop && esc(s.backdrop), ago(s.at)].filter(Boolean).join(", ")}</small></span><b>${num(s.ton)} TON</b></a>`;
+  const row = s => `<a class="sal ${s.odd ? "odd" : ""}" href="https://t.me/nft/${esc(s.slug || "")}" data-slug="${esc(s.slug || "")}"><span>#${s.num}<small>${from.length > 1 && VEN[s.venue] ? vdot(s.venue) : ""}${[s.backdrop && esc(s.backdrop), ago(s.at)].filter(Boolean).join(", ")}</small></span><b>${num(s.ton)} TON</b></a>`;
   const odd = all.some(s => s.odd), draw = n => {
     el.innerHTML = `${head}<div class="salb">${salesChart(all, d.typical, el.clientWidth - 28)}
       ${all.filter(s => !s.odd).length < 4 ? `<div class="sch-r"><b>${d.typical ? `${L("Обычно")} ${num(d.typical)} TON` : L("Продаж мало, обычную цену не считаю")}</b></div>` : ""}
       <div class="sals">${all.slice(0, n).map(row).join("")}</div>${all.length > n ? `<button class="sal-m" id="salM">${ru ? `Показать все ${all.length}` : `Show all ${all.length}`}</button>` : ""}</div>
-      <div class="note" style="margin:8px 2px 0">${ru ? `Продажи на MRKT за ${days} ${plural(days, "день", "дня", "дней")}.` : `Sales on MRKT in the last ${days} days.`}${odd ? ` ${L("Бледные в обычную цену не входят: подарок перепродают по кругу или у него дорогой фон.")}` : ""}</div>`;
+      <div class="note" style="margin:8px 2px 0">${ru ? `Продажи на ${where} ${own ? `с ${own}, раньше я их не записывал` : `за ${days} ${plural(days, "день", "дня", "дней")}`}.` : `Sales on ${where} ${own ? `since ${own}, when I started recording them` : `in the last ${days} days`}.`}${odd ? ` ${L("Бледные в обычную цену не входят: подарок перепродают по кругу или у него дорогой фон.")}` : ""}</div>`;
     bindChart(all, d.typical);
     document.getElementById("salM")?.addEventListener("click", () => { haptic(); draw(all.length); });
     el.querySelectorAll(".sal").forEach(a => a.onclick = e => { e.preventDefault(); if (a.dataset.slug) { haptic(); openNft(a.dataset.slug); } });
@@ -2193,7 +2209,7 @@ function cmpHtml(any) {
   const best = vals.length ? vals.reduce((a, b) => (b[1].ton < a[1].ton ? b : a))[0] : null;
   const tons = vals.map(([, x]) => x.ton), spread = tons.length > 1 ? (Math.max(...tons) / Math.min(...tons) - 1) * 100 : 0;
   return `<div class="cmp">${Object.entries(c).map(([v, x]) => `<button data-v="${v}" class="${v === best && vals.length > 1 ? "best" : ""} ${MK.v === v ? "sel" : ""}">
-      <small>${vdot(v)}${x.name}${v === best && vals.length > 1 ? '<i class="ti ti-circle-check-filled" style="margin-left:auto;font-size:14px"></i>' : ""}</small><b>${x.ton != null ? money(x.ton, "TON") : '<span style="color:var(--dim)">—</span>'}</b></button>`).join("")}</div>
+      <small>${vdot(v)}${x.name}${v === best && vals.length > 1 ? '<i class="ti ti-circle-check-filled" style="margin-left:auto;font-size:14px"></i>' : ""}</small><b>${x.ton != null ? money(x.ton, "TON") : `<span class="nolot">${x.down ? L("не отвечает") : x.down === false || x.count === 0 ? L("нет лотов") : "—"}</span>`}</b></button>`).join("")}</div>
     <div class="spread"><span>${L("Флор")}${any ? L(" фильтра") : ""}${spread >= 1 ? `, ${L("разница")} <b>${num(spread.toFixed(1))}%</b>` : ""}</span>
       ${c.telegram?.count ? `<span style="margin-left:auto">${num(c.telegram.count)} ${L("лотов в Telegram")}</span>` : ""}</div>`;
 }
